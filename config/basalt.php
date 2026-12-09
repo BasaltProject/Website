@@ -41,9 +41,9 @@ return [
     // Basalt tracks the newest release: `current` is what the core speaks today,
     // and every other client reaches it through translation at the edge.
     'minecraft' => [
-        'current' => '26.3',
-        'protocol' => '777',
-        'bedrock' => '1.26.60',
+        'current' => '26.4',
+        'protocol' => '778',
+        'bedrock' => '1.26.70',
     ],
 
     // `icon` names a brand in resources/views/components/icon/brand.blade.php.
