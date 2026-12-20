@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TimingsController;
+use App\Http\Middleware\RedirectMovedDocs;
 use App\Support\Eggs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -45,7 +46,9 @@ Route::get('/timings/{key}/data', [TimingsController::class, 'data'])->whereAlph
 Route::get('/timings/{key}/download', [TimingsController::class, 'download'])->whereAlphaNumeric('key')->name('timings.download');
 
 Route::livewire('/docs', 'pages::docs')->name('docs');
-Route::livewire('/docs/{section}/{slug}', 'pages::doc')->name('docs.show');
+Route::livewire('/docs/{section}/{slug}', 'pages::doc')
+    ->middleware(RedirectMovedDocs::class)
+    ->name('docs.show');
 
 Route::livewire('/plugins', 'pages::plugins')->name('plugins');
 
