@@ -27,6 +27,8 @@ class Highlighter
 
     protected const DOCKER_KEYWORDS = 'FROM|RUN|CMD|LABEL|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL|AS';
 
+    protected const LUA_KEYWORDS = 'and|break|do|elseif|else|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while';
+
     protected const SHELL_KEYWORDS = 'if|then|elif|else|fi|for|while|until|do|done|case|esac|function|return|export|local|set|cd';
 
     /** The shared shape of the C-family grammars: comments, strings, numbers, keywords, calls and members. */
@@ -55,6 +57,15 @@ class Highlighter
             'kotlin', 'kt' => self::clike(self::KOTLIN_KEYWORDS),
             'java' => self::clike(self::JAVA_KEYWORDS),
             'csharp', 'cs', 'c#' => self::clike(self::CSHARP_KEYWORDS),
+            'lua' => [
+                'comment' => '--\[\[.*?\]\]|--[^\n]*',
+                'string' => '\[\[.*?\]\]|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'',
+                'number' => '\b0[xX][0-9a-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b',
+                'keyword' => '\b(?:'.self::LUA_KEYWORDS.')\b',
+                'function' => '\b[A-Za-z_]\w*(?=\s*\()',
+                'property' => '(?<=[.:])[A-Za-z_]\w*',
+                'operator' => '\.\.|[=~<>]=|[-+*\/%#^<>=]',
+            ],
             'json' => [
                 'property' => '"(?:\\\\.|[^"\\\\])*"(?=\s*:)',
                 'string' => '"(?:\\\\.|[^"\\\\])*"',
