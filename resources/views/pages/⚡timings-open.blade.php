@@ -1,19 +1,23 @@
 <?php
 
-use Livewire\Attributes\Title;
+use Illuminate\View\View;
 use Livewire\Component;
 
-new #[Title('Open a timings report')] class extends Component
+new class extends Component
 {
+    public function rendering(View $view): void
+    {
+        $view->title(__('timings.open_title'));
+    }
 };
 ?>
 
 <div class="px-3">
     <div class="mx-auto max-w-[96rem] pt-10 pb-16">
         <div class="mb-3 px-1">
-            <span class="pill">Timings report</span>
+            <span class="pill">{{ __('timings.title') }}</span>
         </div>
 
-        <div wire:ignore data-timings-viewer data-local></div>
+        <div wire:ignore data-timings-viewer data-local data-strings="{{ json_encode(__('timings.viewer')) }}"></div>
     </div>
 </div>

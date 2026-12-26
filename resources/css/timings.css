@@ -30,15 +30,18 @@
 .tv-meter i { display: block; height: 100%; border-radius: 999px; background: var(--color-ash); }
 
 .tv-panel { padding: 1rem 1.2rem 1.2rem; }
-.tv-server-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.tv-server-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
 .tv-kv { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: .35rem 1.5rem; font-size: .84rem; }
 .tv-kv dt { color: var(--color-muted); }
 .tv-kv dd { margin: 0; font-family: var(--font-mono); color: var(--color-ink); overflow-wrap: anywhere; }
+/* Wide tables scroll in their own box, and grid cells may shrink below them, so the page never widens. */
+.tv-scroll { overflow-x: auto; }
+.tv-server-grid > *, .tv-split > * { min-width: 0; }
 .tv-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .8rem; }
 .tv-table th { padding: .4rem .7rem; color: var(--color-muted); font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-align: right; text-transform: uppercase; }
 .tv-table td { padding: .4rem .7rem; border-top: 1px solid var(--color-line); text-align: right; color: var(--color-ink); }
 .tv-table th:first-child, .tv-table td:first-child { text-align: left; }
-.tv-split { display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.tv-split { display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
 .tv-h { margin: 0 0 .6rem; color: var(--color-ink); font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .tv-hbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; align-items: center; font-family: var(--font-mono); font-size: .78rem; }
 .tv-hbar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); }

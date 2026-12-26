@@ -13,7 +13,7 @@ return [
     'parity' => [
         'title' => 'La paridad es el requisito',
         'body' => 'Basalt Server está hecho para comportarse exactamente igual que el servidor oficial sin plugins: la misma semilla, el mismo mundo, los mismos drops, el mismo daño, la misma redstone y los mismos mobs, bugs incluidos. Ese es el criterio para dar por bueno cada sistema. La paridad todavía no está completa: faltan algunas mecánicas.',
-        'opt_in' => 'Si algo hace que el servidor se comporte de forma distinta a vanilla, tienes que activarlo tú. Los comentarios de la configuración generada te avisan de cuáles son esas opciones. Por defecto, la opción es siempre la de vanilla.',
+        'opt_in' => 'Si algo hace que el juego se comporte de forma distinta a vanilla, tienes que activarlo tú. Los comentarios de la configuración generada te avisan de cuáles son esas opciones. Por defecto, la jugabilidad es siempre la de vanilla.',
     ],
 
     'clients' => [

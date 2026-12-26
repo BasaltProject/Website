@@ -13,7 +13,7 @@ return [
     'parity' => [
         'title' => 'Parity is the requirement',
         'body' => 'Basalt Server is built to behave exactly like the official one with no plugins: same seed, same world, same drops, same damage, same redstone, same mobs, bugs included. Parity is the acceptance criterion for every system, and it is not finished: some mechanics are still missing.',
-        'opt_in' => 'Anything that makes the server behave differently from vanilla is opt-in and labelled as such in the generated configuration comments. The default path is always the vanilla one.',
+        'opt_in' => 'Anything that makes the game play differently from vanilla is opt-in and labelled as such in the generated configuration comments. By default, gameplay is always vanilla.',
     ],
 
     'clients' => [

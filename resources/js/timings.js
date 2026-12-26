@@ -6,13 +6,30 @@ const OPEN_LIMIT = 4000;
 const esc = (value) =>
     String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// The page hands over the strings and the language of its <html>; both are read when a viewer mounts, because
+// wire:navigate keeps this module loaded.
+let strings = {};
+let locale = 'en';
+
+function useLanguage(root) {
+    strings = JSON.parse(root.dataset.strings || '{}');
+    locale = document.documentElement.lang || 'en';
+}
+
+const fill = (text, parts) => text.replace(/:([a-z_]+)/g, (match, name) => parts[name] ?? match);
+const tr = (key, parts = {}) => fill(String(key.split('.').reduce((node, part) => node?.[part], strings) ?? key), parts);
+// Translated text is escaped like report data before it reaches innerHTML.
+const etr = (key, parts) => esc(tr(key, parts));
+// The same for a sentence with markup inside: the sentence is escaped, the parts are already HTML.
+const rich = (key, parts) => fill(etr(key), parts);
+
 function fmtMs(value) {
     if (value == null || Number.isNaN(value)) return '-';
-    if (value >= 60000) return `${(value / 60000).toFixed(1)} min`;
-    if (value >= 1000) return `${(value / 1000).toFixed(2)} s`;
-    if (value >= 100) return `${value.toFixed(0)} ms`;
-    if (value >= 10) return `${value.toFixed(1)} ms`;
-    return `${value.toFixed(2)} ms`;
+    if (value >= 60000) return `${fixed(value / 60000, 1)} min`;
+    if (value >= 1000) return `${fixed(value / 1000, 2)} s`;
+    if (value >= 100) return `${fixed(value, 0)} ms`;
+    if (value >= 10) return `${fixed(value, 1)} ms`;
+    return `${fixed(value, 2)} ms`;
 }
 
 function fmtBytes(value) {
@@ -24,7 +41,7 @@ function fmtBytes(value) {
         n /= 1024;
         index++;
     }
-    return `${n.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
+    return `${fixed(n, index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
 function fmtDuration(seconds) {
@@ -36,8 +53,13 @@ function fmtDuration(seconds) {
 }
 
 const fmtClock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-const num = (value) => (value == null ? '-' : Number(value).toLocaleString('en-US'));
-const fixed = (value, digits = 1) => (value == null ? '-' : Number(value).toFixed(digits));
+// For text only: anything written into CSS or SVG keeps the plain dot.
+const num = (value) => (value == null ? '-' : Number(value).toLocaleString(locale === 'en' ? 'en-US' : locale, { useGrouping: 'always' }));
+const fixed = (value, digits = 1) => {
+    if (value == null) return '-';
+    if (locale === 'en') return Number(value).toFixed(digits);
+    return Number(value).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
 
 const toneTps = (v) => (v >= 19 ? 'tv-good' : v >= 15 ? 'tv-warn' : 'tv-bad');
 const toneMspt = (v) => (v <= 35 ? 'tv-good' : v <= 50 ? 'tv-warn' : 'tv-bad');
@@ -189,7 +211,7 @@ function flatNode(profile, name, value, calls, nodes, denominator, total) {
             if (label == null) {
                 const thread = profile.threads.find((t) => t.root === parent);
                 const key = `thread:${thread?.name ?? '?'}`;
-                if (!groups.has(key)) groups.set(key, { name: thread?.name ?? 'thread', value: 0, calls: 0, nodes: [], thread: true });
+                if (!groups.has(key)) groups.set(key, { name: thread?.name ?? tr('thread'), value: 0, calls: 0, nodes: [], thread: true });
                 groups.get(key).value += profile.value(node);
                 groups.get(key).calls += profile.calls(node);
                 continue;
@@ -239,7 +261,7 @@ function sourceEntries(profile, facts = []) {
         const merged = mergeNodes(profile, sampled ? nodes.sampled : nodes.measured, total);
         const fact = known.get(id);
         merged.name = fact ? fact.name : id;
-        merged.label = fact?.type === 'bukkit' ? 'Bukkit plugin' : fact?.type === 'wasm' ? 'WASM plugin' : 'plugin';
+        merged.label = fact?.type === 'bukkit' ? tr('source.bukkit') : fact?.type === 'wasm' ? tr('source.wasm') : tr('source.plugin');
         return merged;
     });
     const counted = (node) => isPlugin(node) && !dropped.has(node);
@@ -247,12 +269,12 @@ function sourceEntries(profile, facts = []) {
     const roots = threads.flatMap((t) => (t.root.children || []).filter((c) => !counted(c)));
     if (roots.length) {
         const core = {
-            name: 'Basalt (core)',
+            name: tr('source.core_name'),
             value: Math.max(total - pluginTotal, 0),
             self: 0,
             calls: 0,
             denominator: total,
-            label: 'core',
+            label: tr('source.core'),
         };
         const groups = new Map();
         for (const node of roots) {
@@ -281,7 +303,7 @@ function lineChart(host, { title, unit, series, seconds, yMax, format, note, ave
 
     const live = series.filter((s) => s.values.some((v) => v != null));
     if (points < 2 || !live.length) {
-        wrap.insertAdjacentHTML('beforeend', `<p class="tv-note">${esc(note || 'Not enough data: profile for longer than a few seconds.')}</p>`);
+        wrap.insertAdjacentHTML('beforeend', `<p class="tv-note">${esc(note || tr('chart.not_enough'))}</p>`);
         return;
     }
 
@@ -327,13 +349,13 @@ function lineChart(host, { title, unit, series, seconds, yMax, format, note, ave
     const lastOf = (s) => format(s.values[points - 1] ?? 0);
     let head;
     if (live.length === 1) {
-        head = `last ${lastOf(live[0])}`;
+        head = tr('chart.last', { value: lastOf(live[0]) });
         if (average) {
             const avg = mean(live[0].values.filter((v) => v != null));
-            if (avg != null) head = `avg ${format(avg)} · ${head}`;
+            if (avg != null) head = `${tr('chart.avg', { value: format(avg) })} · ${head}`;
         }
     } else {
-        head = `last: ${live.map((s) => `${s.name} ${lastOf(s)}`).join(' · ')}`;
+        head = tr('chart.last_all', { values: live.map((s) => `${s.name} ${lastOf(s)}`).join(' · ') });
     }
     wrap.querySelector('[data-now]').textContent = head;
 
@@ -364,7 +386,8 @@ function lineChart(host, { title, unit, series, seconds, yMax, format, note, ave
 // ---------------------------------------------------------------------------------------------------------------
 // The viewer
 
-const REJECTED = 'That file is not a Basalt timings report.';
+// A file that is valid JSON but not a report. Told apart by type, never by its translated message.
+class Rejected extends Error {}
 
 // Reads a report from a file on this machine. Nothing is uploaded: it never leaves the browser.
 function openFile(root, file) {
@@ -372,21 +395,21 @@ function openFile(root, file) {
         .text()
         .then((text) => JSON.parse(text))
         .then((data) => {
-            if (data?.format !== 'basalt-timings' || !['server', 'proxy'].includes(data.type ?? 'server')) throw new Error(REJECTED);
+            if (data?.format !== 'basalt-timings' || !['server', 'proxy'].includes(data.type ?? 'server')) throw new Rejected();
             new Viewer(root, data).render();
             window.scrollTo({ top: 0 });
         })
         .catch((error) => {
             const note = root.querySelector('[data-drop-error]');
-            if (note) note.textContent = error.message === REJECTED ? REJECTED : 'That file could not be read as JSON.';
+            if (note) note.textContent = error instanceof Rejected ? tr('drop.rejected') : tr('drop.unreadable');
         });
 }
 
 function dropZone(root) {
     root.innerHTML = `<label class="glass tv-drop" data-drop>
         <svg viewBox="0 0 16 16" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M3 10v3.5h10V10"/></svg>
-        <b>Drop a timings JSON here</b>
-        <span>or click to choose one. The file is read in your browser and never uploaded.</span>
+        <b>${etr('drop.title')}</b>
+        <span>${etr('drop.hint')}</span>
         <span class="tv-bad" data-drop-error></span>
         <input type="file" accept=".json,application/json" hidden>
     </label>`;
@@ -423,6 +446,7 @@ function bindDrops() {
 export function mount(root) {
     if (root.dataset.ready) return;
     root.dataset.ready = '1';
+    useLanguage(root);
     bindDrops();
 
     if (root.dataset.local !== undefined) {
@@ -438,7 +462,7 @@ export function mount(root) {
         })
         .then((data) => new Viewer(root, data).render())
         .catch(() => {
-            root.innerHTML = '<p class="tv-note">This report could not be loaded.</p>';
+            root.innerHTML = `<p class="tv-note">${etr('load_failed')}</p>`;
         });
 }
 
@@ -457,17 +481,20 @@ class Viewer {
     }
 
     render() {
-        const user = this.meta.user ?? 'Console';
-        const started = this.meta.start_epoch_millis ? new Date(this.meta.start_epoch_millis).toLocaleString() : (this.data.generated ?? '');
+        const user = this.meta.user ?? tr('bar.console');
+        // English keeps the browser's own date format.
+        const started = this.meta.start_epoch_millis
+            ? new Date(this.meta.start_epoch_millis).toLocaleString(locale === 'en' ? undefined : locale)
+            : (this.data.generated ?? '');
         const platform = this.meta.platform || {};
         this.root.innerHTML = `
             <div class="glass tv-bar" data-controls>
-                <div class="tv-title"><b>Basalt ${this.data.type === 'proxy' ? 'Proxy' : 'Server'} ${esc(platform.version || this.data.basalt || '')}</b> profile
-                    <small>${esc(user)} @ ${esc(started)}, profiled ${fmtDuration(this.meta.measured_seconds ?? this.data.measured_seconds)}</small></div>
+                <div class="tv-title">${rich('bar.title', { name: `<b>Basalt ${this.data.type === 'proxy' ? 'Proxy' : 'Server'} ${esc(platform.version || this.data.basalt || '')}</b>` })}
+                    <small>${etr('bar.profiled', { user, date: started, duration: fmtDuration(this.meta.measured_seconds ?? this.data.measured_seconds) })}</small></div>
                 <div class="tv-group">
-                    <button class="tv-btn" data-section="summary" aria-pressed="true">Summary</button>
-                    <button class="tv-btn" data-section="profiler" aria-pressed="false">Profiler</button>
-                    <button class="tv-btn" data-section="server" aria-pressed="false">${this.data.type === 'proxy' ? 'Proxy' : 'Server'}</button>
+                    <button class="tv-btn" data-section="summary" aria-pressed="true">${etr('tabs.summary')}</button>
+                    <button class="tv-btn" data-section="profiler" aria-pressed="false">${etr('tabs.profiler')}</button>
+                    <button class="tv-btn" data-section="server" aria-pressed="false">${this.data.type === 'proxy' ? etr('tabs.proxy') : etr('tabs.server')}</button>
                 </div>
             </div>
             <div data-section-body="summary">
@@ -479,12 +506,12 @@ class Viewer {
                 <div data-windows style="margin-top:.75rem"></div>
                 <div class="glass tv-bar" data-profile-bar style="margin-top:.75rem">
                     <div class="tv-group">
-                        <button class="tv-btn" data-view="all" aria-pressed="true">All</button>
-                        <button class="tv-btn" data-view="flat" aria-pressed="false">Flat</button>
-                        <button class="tv-btn" data-view="plugins" aria-pressed="false">Plugins</button>
-                        <button class="tv-btn" data-view="flame" aria-pressed="false">Flame</button>
+                        <button class="tv-btn" data-view="all" aria-pressed="true">${etr('views.all.tab')}</button>
+                        <button class="tv-btn" data-view="flat" aria-pressed="false">${etr('views.flat.tab')}</button>
+                        <button class="tv-btn" data-view="plugins" aria-pressed="false">${etr('views.plugins.tab')}</button>
+                        <button class="tv-btn" data-view="flame" aria-pressed="false">${etr('views.flame.tab')}</button>
                     </div>
-                    <input class="tv-search" type="search" placeholder="Search frames" data-search>
+                    <input class="tv-search" type="search" placeholder="${etr('search')}" data-search>
                 </div>
                 <div data-profile></div>
             </div>
@@ -540,44 +567,44 @@ class Viewer {
         const memTotal = this.system.memory_total;
         const meanOf = (key) => mean((m[key] || []).filter((v) => v != null));
         const cell = (label, value, tone, text) =>
-            `<div class="tv-value"><b class="${tone}">${text ?? value}</b><small>${label}</small></div>`;
+            `<div class="tv-value"><b class="${tone}">${text ?? value}</b><small>${esc(label)}</small></div>`;
         const widget = (title, sub, body, meter) =>
-            `<div class="glass tv-widget"><h3>${title} <span>${sub}</span></h3>${body}${meter ?? ''}</div>`;
+            `<div class="glass tv-widget"><h3>${esc(title)} <span>${esc(sub)}</span></h3>${body}${meter ?? ''}</div>`;
 
         const tps = ['1m', '5m', '15m']
             .filter((k) => perSecond[k] != null)
             .map((k) => cell(k, perSecond[k], toneTps(perSecond[k]), fixed(perSecond[k], 2)))
             .join('');
         const mspt = spans.samples
-            ? [['min', spans.min], ['med', spans.median], ['95%ile', spans.p95], ['max', spans.max]]
+            ? [[tr('widgets.min'), spans.min], [tr('widgets.median'), spans.median], [tr('widgets.p95'), spans.p95], [tr('widgets.max'), spans.max]]
                   .map(([l, v]) => cell(l, v, toneMspt(v), fixed(v, 1)))
                   .join('')
             : '';
-        const cpuProc = [['now', cpuNow], ['avg', meanOf('cpu_process')]]
+        const cpuProc = [[tr('widgets.now'), cpuNow], [tr('widgets.avg'), meanOf('cpu_process')]]
             .filter(([, v]) => v != null)
             .map(([l, v]) => cell(l, v, tonePercent(v), `${fixed(v, 1)}%`))
             .join('');
-        const cpuSystem = [['now', cpuSys], ['avg', meanOf('cpu_system')]]
+        const cpuSystem = [[tr('widgets.now'), cpuSys], [tr('widgets.avg'), meanOf('cpu_system')]]
             .filter(([, v]) => v != null)
             .map(([l, v]) => cell(l, v, tonePercent(v), `${fixed(v, 1)}%`))
             .join('');
         const memPct = rss != null && memTotal ? (rss / memTotal) * 100 : null;
         const memory =
             rss != null
-                ? `<div class="tv-values">${cell('process', rss, 'tv-mono', fmtBytes(rss))}${memTotal ? cell('physical', 0, 'tv-dim', fmtBytes(memTotal)) : ''}</div>`
+                ? `<div class="tv-values">${cell(tr('widgets.process'), rss, 'tv-mono', fmtBytes(rss))}${memTotal ? cell(tr('widgets.physical'), 0, 'tv-dim', fmtBytes(memTotal)) : ''}</div>`
                 : '';
         const disk = this.system.disk_total
-            ? `<div class="tv-values">${cell('used', 0, 'tv-mono', fmtBytes(this.system.disk_used))}${cell('total', 0, 'tv-dim', fmtBytes(this.system.disk_total))}</div>`
+            ? `<div class="tv-values">${cell(tr('widgets.used'), 0, 'tv-mono', fmtBytes(this.system.disk_used))}${cell(tr('widgets.total'), 0, 'tv-dim', fmtBytes(this.system.disk_total))}</div>`
             : '';
 
         const html = [
-            tps && widget('TPS', '', `<div class="tv-values">${tps}</div>`),
-            mspt && widget('MSPT', 'ms', `<div class="tv-values">${mspt}</div>`),
-            cpuProc && widget('CPU', '(process)', `<div class="tv-values">${cpuProc}</div>`),
-            cpuSystem && widget('CPU', '(system)', `<div class="tv-values">${cpuSystem}</div>`),
-            memory && widget('Memory', '(process)', memory, memPct != null ? `<div class="tv-meter"><i style="width:${Math.min(memPct, 100)}%"></i></div>` : ''),
+            tps && widget(tr('tps'), '', `<div class="tv-values">${tps}</div>`),
+            mspt && widget(tr('mspt'), 'ms', `<div class="tv-values">${mspt}</div>`),
+            cpuProc && widget(tr('cpu'), tr('widgets.of_process'), `<div class="tv-values">${cpuProc}</div>`),
+            cpuSystem && widget(tr('cpu'), tr('widgets.of_system'), `<div class="tv-values">${cpuSystem}</div>`),
+            memory && widget(tr('memory'), tr('widgets.of_process'), memory, memPct != null ? `<div class="tv-meter"><i style="width:${Math.min(memPct, 100)}%"></i></div>` : ''),
             disk &&
-                widget('Disk', '', disk, `<div class="tv-meter"><i style="width:${Math.min((this.system.disk_used / this.system.disk_total) * 100, 100)}%"></i></div>`),
+                widget(tr('disk'), '', disk, `<div class="tv-meter"><i style="width:${Math.min((this.system.disk_used / this.system.disk_total) * 100, 100)}%"></i></div>`),
         ]
             .filter(Boolean)
             .join('');
@@ -585,7 +612,7 @@ class Viewer {
         const scale = this.root.querySelector('[data-scale]');
         scale.hidden = !html;
         scale.innerHTML = html
-            ? '<span class="tv-good">Good</span>: TPS ≥ 19, MSPT ≤ 35 ms, usage &lt; 60%. <span class="tv-warn">Warning</span>: TPS ≥ 15, MSPT ≤ 50 ms, usage &lt; 85%. <span class="tv-bad">Critical</span>: anything worse.'
+            ? `<span class="tv-good">${etr('scale.good')}</span>: ${etr('scale.good_range')} <span class="tv-warn">${etr('scale.warning')}</span>: ${etr('scale.warning_range')} <span class="tv-bad">${etr('scale.critical')}</span>: ${etr('scale.critical_range')}`
             : '';
     }
 
@@ -600,75 +627,75 @@ class Viewer {
                 .join('')}</dl>`;
         const meter = (label, used, total) =>
             total
-                ? `<div style="margin-top:1rem"><div class="tv-hbar"><span class="name">${label}</span><span class="num">${fmtBytes(used)} / ${fmtBytes(total)}</span><div class="track"><i style="width:${Math.min((used / total) * 100, 100)}%"></i></div></div></div>`
+                ? `<div style="margin-top:1rem"><div class="tv-hbar"><span class="name">${esc(label)}</span><span class="num">${fmtBytes(used)} / ${fmtBytes(total)}</span><div class="track"><i style="width:${Math.min((used / total) * 100, 100)}%"></i></div></div></div>`
                 : '';
         const { platform = {}, user } = this.meta;
         const s = this.system;
         const sv = this.server;
 
         const platformHtml = kv([
-            ['Server', `${platform.brand || 'Basalt'} ${platform.version || ''}`],
-            ['Minecraft', platform.minecraft ? `${platform.minecraft} (protocol ${platform.protocol})` : null],
-            ['Uptime', sv.uptime_seconds != null ? fmtDuration(sv.uptime_seconds) : null],
-            ['Players', sv.players_online != null ? `${sv.players_online} / ${sv.players_max}` : null],
-            ['Profiled by', user],
-            ['Profiled for', fmtDuration(this.meta.measured_seconds)],
-            ['Window size', `${this.meta.window_seconds || 10}s`],
-            ['Chunks loaded', sv.chunks_loaded != null ? num(sv.chunks_loaded) : null],
-            ['Chunk data in memory', sv.chunk_bytes != null ? fmtBytes(sv.chunk_bytes) : null],
-            ['Region cache', sv.region_cache_bytes != null ? fmtBytes(sv.region_cache_bytes) : null],
-            ['Block entities', sv.chunk_block_entities != null ? num(sv.chunk_block_entities) : null],
-            ['Scheduled ticks', sv.chunk_scheduled_ticks != null ? num(sv.chunk_scheduled_ticks) : null],
-            ['Worldgen templates', sv.worldgen_templates ? `${num(sv.worldgen_templates)} (${num(sv.worldgen_template_blocks)} blocks)` : null],
+            [tr('info.server'), `${platform.brand || 'Basalt'} ${platform.version || ''}`],
+            [tr('info.minecraft'), platform.minecraft ? tr('info.minecraft_value', { version: platform.minecraft, protocol: platform.protocol }) : null],
+            [tr('info.uptime'), sv.uptime_seconds != null ? fmtDuration(sv.uptime_seconds) : null],
+            [tr('players'), sv.players_online != null ? `${sv.players_online} / ${sv.players_max}` : null],
+            [tr('info.profiled_by'), user],
+            [tr('info.profiled_for'), fmtDuration(this.meta.measured_seconds)],
+            [tr('info.window_size'), `${this.meta.window_seconds || 10}s`],
+            [tr('info.chunks_loaded'), sv.chunks_loaded != null ? num(sv.chunks_loaded) : null],
+            [tr('info.chunk_data'), sv.chunk_bytes != null ? fmtBytes(sv.chunk_bytes) : null],
+            [tr('info.region_cache'), sv.region_cache_bytes != null ? fmtBytes(sv.region_cache_bytes) : null],
+            [tr('block_entities'), sv.chunk_block_entities != null ? num(sv.chunk_block_entities) : null],
+            [tr('info.scheduled_ticks'), sv.chunk_scheduled_ticks != null ? num(sv.chunk_scheduled_ticks) : null],
+            [tr('info.templates'), sv.worldgen_templates ? tr('info.templates_value', { count: num(sv.worldgen_templates), blocks: num(sv.worldgen_template_blocks) }) : null],
         ]);
         const systemHtml =
             kv([
-                ['Operating system', [s.os, s.os_version].filter(Boolean).join(' ')],
-                ['Architecture', s.arch],
-                ['CPU', s.cpu_model],
-                ['Threads', s.cpu_threads],
-                ['Process CPU', sv.cpu_process_percent != null ? `${fixed(sv.cpu_process_percent)}% of the machine` : null],
-                ['Process memory', sv.process_resident_bytes != null ? fmtBytes(sv.process_resident_bytes) : null],
+                [tr('info.os'), [s.os, s.os_version].filter(Boolean).join(' ')],
+                [tr('info.architecture'), s.arch],
+                [tr('cpu'), s.cpu_model],
+                [tr('info.threads'), s.cpu_threads],
+                [tr('info.process_cpu'), sv.cpu_process_percent != null ? tr('info.of_machine', { percent: `${fixed(sv.cpu_process_percent)}%` }) : null],
+                [tr('info.process_memory'), sv.process_resident_bytes != null ? fmtBytes(sv.process_resident_bytes) : null],
             ]) +
-            meter('Physical memory', s.memory_used, s.memory_total) +
-            meter('Swap', s.swap_used, s.swap_total) +
-            meter('Disk', s.disk_used, s.disk_total);
+            meter(tr('info.physical_memory'), s.memory_used, s.memory_total) +
+            meter(tr('info.swap'), s.swap_used, s.swap_total) +
+            meter(tr('disk'), s.disk_used, s.disk_total);
 
         const ws = this.data.world_statistics || {};
         const worlds = ws.worlds || [];
         const counts = Object.entries(ws.entity_counts || {}).sort((a, b) => b[1] - a[1]);
         const top = counts[0]?.[1] || 1;
         const worldsHtml = `<div class="tv-split"><div>
-                <h4 class="tv-h">Worlds (${num(ws.total_entities)} entities)</h4>
-                <table class="tv-table"><thead><tr><th>World</th><th>Chunks</th><th>Entities</th><th>Block entities</th><th>Orphans</th><th>Players</th></tr></thead><tbody>${
+                <h4 class="tv-h">${etr('worlds.title', { count: num(ws.total_entities) })}</h4>
+                <div class="tv-scroll"><table class="tv-table"><thead><tr><th>${etr('worlds.world')}</th><th>${etr('chunks')}</th><th>${etr('entities')}</th><th>${etr('block_entities')}</th><th>${etr('worlds.orphans')}</th><th>${etr('players')}</th></tr></thead><tbody>${
                     worlds
                         .map((w) => `<tr><td>${esc(w.name)}</td><td>${num(w.chunks)}</td><td>${num(w.entities)}</td><td>${num(w.block_entities)}</td><td>${w.orphan_entities > 0 ? `<span class="tv-bad">${num(w.orphan_entities)}</span>` : num(w.orphan_entities || 0)}</td><td>${num(w.players)}</td></tr>`)
-                        .join('') || '<tr><td colspan="6">No data</td></tr>'
-                }</tbody></table></div>
-                <div><h4 class="tv-h">Entity counts</h4><div class="tv-hbar">${
+                        .join('') || `<tr><td colspan="6">${etr('worlds.no_data')}</td></tr>`
+                }</tbody></table></div></div>
+                <div><h4 class="tv-h">${etr('worlds.entity_counts')}</h4><div class="tv-hbar">${
                     counts
                         .slice(0, 40)
                         .map(([name, n]) => `<span class="name">${esc(name)}</span><span class="num">${num(n)}</span><div class="track"><i style="width:${(n / top) * 100}%"></i></div>`)
-                        .join('') || '<span class="name tv-dim">No entities</span>'
+                        .join('') || `<span class="name tv-dim">${etr('worlds.no_entities')}</span>`
                 }</div></div></div>`;
 
         const entries = Object.entries(this.data.configuration || {});
-        const configHtml = entries.length ? kv(entries) : '<p class="tv-note">No configuration was included.</p>';
+        const configHtml = entries.length ? kv(entries) : `<p class="tv-note">${etr('info.no_configuration')}</p>`;
 
         const plugins = this.data.plugins || [];
         const pluginsHtml = plugins.length
-            ? `<table class="tv-table"><thead><tr><th>Plugin</th><th>Type</th><th>Id</th><th>Version</th><th>Errors</th></tr></thead><tbody>${plugins
-                  .map((p) => `<tr><td>${esc(p.name)}${p.disabled ? ' <span class="tv-bad">(disabled)</span>' : ''}</td><td>${p.type === 'bukkit' ? 'Bukkit' : 'WASM'}</td><td>${esc(p.id)}</td><td>${esc(p.version)}</td><td>${num(p.errors)}</td></tr>`)
-                  .join('')}</tbody></table>`
-            : '<p class="tv-note">No plugins loaded.</p>';
+            ? `<div class="tv-scroll"><table class="tv-table"><thead><tr><th>${etr('plugins.plugin')}</th><th>${etr('plugins.type')}</th><th>${etr('plugins.id')}</th><th>${etr('plugins.version')}</th><th>${etr('plugins.errors')}</th></tr></thead><tbody>${plugins
+                  .map((p) => `<tr><td>${esc(p.name)}${p.disabled ? ` <span class="tv-bad">${etr('plugins.disabled')}</span>` : ''}</td><td>${p.type === 'bukkit' ? 'Bukkit' : 'WASM'}</td><td>${esc(p.id)}</td><td>${esc(p.version)}</td><td>${num(p.errors)}</td></tr>`)
+                  .join('')}</tbody></table></div>`
+            : `<p class="tv-note">${etr('plugins.none')}</p>`;
 
         host.innerHTML = `<div class="tv-server-grid">
-                <div class="glass tv-panel"><h4 class="tv-h">Platform</h4>${platformHtml}</div>
-                <div class="glass tv-panel"><h4 class="tv-h">System</h4>${systemHtml}</div>
-                <div class="glass tv-panel"><h4 class="tv-h">Configuration</h4>${configHtml}</div>
+                <div class="glass tv-panel"><h4 class="tv-h">${etr('info.platform')}</h4>${platformHtml}</div>
+                <div class="glass tv-panel"><h4 class="tv-h">${etr('info.system')}</h4>${systemHtml}</div>
+                <div class="glass tv-panel"><h4 class="tv-h">${etr('info.configuration')}</h4>${configHtml}</div>
             </div>
             <div class="glass tv-panel" style="margin-top:.75rem">${worldsHtml}</div>
-            <div class="glass tv-panel" style="margin-top:.75rem"><h4 class="tv-h">Plugins (${plugins.length})</h4>${pluginsHtml}</div>`;
+            <div class="glass tv-panel" style="margin-top:.75rem"><h4 class="tv-h">${etr('plugins.title', { count: plugins.length })}</h4>${pluginsHtml}</div>`;
     }
 
     // -- metric charts ------------------------------------------------------------------------------------------
@@ -680,36 +707,36 @@ class Viewer {
         const m = this.metrics;
         const seconds = m.seconds || [];
         const col = (key) => m[key] || [];
-        lineChart(large, { title: 'TPS', seconds, yMax: 20, average: true, format: (v) => fixed(v, 1), series: [{ name: 'TPS', color: '#6ee7b7', values: col('tps') }] });
+        lineChart(large, { title: tr('tps'), seconds, yMax: 20, average: true, format: (v) => fixed(v, 1), series: [{ name: tr('tps'), color: '#6ee7b7', values: col('tps') }] });
         lineChart(large, {
-            title: 'MSPT',
+            title: tr('mspt'),
             seconds,
             format: (v) => `${fixed(v, 1)} ms`,
             yMax: Math.max(60, ...col('mspt_max')),
             series: [
-                { name: 'mean', color: '#93c5fd', values: col('mspt_mean') },
-                { name: 'max', color: '#fb7185', values: col('mspt_max') },
+                { name: tr('chart.mean'), color: '#93c5fd', values: col('mspt_mean') },
+                { name: tr('chart.max'), color: '#fb7185', values: col('mspt_max') },
             ],
         });
         lineChart(medium, {
-            title: 'CPU',
+            title: tr('cpu'),
             seconds,
             yMax: 100,
             format: (v) => `${fixed(v, 0)}%`,
             series: [
-                { name: 'process', color: '#fcd34d', values: col('cpu_process') },
-                { name: 'system', color: '#c4b5fd', values: col('cpu_system') },
+                { name: tr('chart.process'), color: '#fcd34d', values: col('cpu_process') },
+                { name: tr('chart.system'), color: '#c4b5fd', values: col('cpu_system') },
             ],
         });
         lineChart(medium, {
-            title: 'Memory',
+            title: tr('memory'),
             seconds,
             format: fmtBytes,
-            series: [{ name: 'resident', color: '#93c5fd', values: col('memory_resident') }],
+            series: [{ name: tr('chart.resident'), color: '#93c5fd', values: col('memory_resident') }],
         });
-        lineChart(small, { title: 'Players', seconds, format: (v) => fixed(v, 0), series: [{ name: 'players', color: '#6ee7b7', values: col('players') }] });
-        lineChart(small, { title: 'Entities', seconds, format: (v) => num(Math.round(v)), series: [{ name: 'entities', color: '#fcd34d', values: col('entities') }] });
-        lineChart(small, { title: 'Chunks', seconds, format: (v) => num(Math.round(v)), series: [{ name: 'loaded chunks', color: '#c4b5fd', values: col('chunks') }] });
+        lineChart(small, { title: tr('players'), seconds, format: (v) => fixed(v, 0), series: [{ name: tr('chart.players'), color: '#6ee7b7', values: col('players') }] });
+        lineChart(small, { title: tr('entities'), seconds, format: (v) => num(Math.round(v)), series: [{ name: tr('chart.entities'), color: '#fcd34d', values: col('entities') }] });
+        lineChart(small, { title: tr('chunks'), seconds, format: (v) => num(Math.round(v)), series: [{ name: tr('chart.loaded_chunks'), color: '#c4b5fd', values: col('chunks') }] });
     }
 
     // -- window selection ---------------------------------------------------------------------------------------
@@ -730,9 +757,9 @@ class Viewer {
 
         host.innerHTML = `<div class="glass tv-windows">
             <div style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:.4rem">
-                <b style="font-size:.78rem;letter-spacing:.06em">Refine profile</b>
-                <span class="tv-dim" style="font-size:.75rem" data-range>Drag across the graph to look at part of the run. Time in ${esc(busiest.name)} per second.</span>
-                <button class="tv-btn is-solo" data-reset hidden>Reset</button></div>
+                <b style="font-size:.78rem;letter-spacing:.06em">${etr('range.title')}</b>
+                <span class="tv-dim" style="font-size:.75rem" data-range>${etr('range.hint', { thread: busiest.name })}</span>
+                <button class="tv-btn is-solo" data-reset hidden>${etr('range.reset')}</button></div>
             <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"></svg></div>`;
         const el = host.querySelector('svg');
         const rects = bars.map((v, i) => {
@@ -752,10 +779,10 @@ class Viewer {
                 veil.setAttribute('x', s.from * step);
                 veil.setAttribute('width', (s.to - s.from + 1) * step);
                 veil.setAttribute('visibility', 'visible');
-                host.querySelector('[data-range]').textContent = `Showing ${fmtClock(s.from * p.windowSeconds)} to ${fmtClock((s.to + 1) * p.windowSeconds)}`;
+                host.querySelector('[data-range]').textContent = tr('range.showing', { from: fmtClock(s.from * p.windowSeconds), to: fmtClock((s.to + 1) * p.windowSeconds) });
             } else {
                 veil.setAttribute('visibility', 'hidden');
-                host.querySelector('[data-range]').textContent = `Drag across the graph to look at part of the run. Time in ${busiest.name} per second.`;
+                host.querySelector('[data-range]').textContent = tr('range.hint', { thread: busiest.name });
             }
         };
         const indexAt = (event) => {
@@ -791,20 +818,20 @@ class Viewer {
         const p = this.profile;
         const view = this.state.view;
         const titles = {
-            all: ['Profiler - All view', 'The whole profile as an expandable tree, one stack per thread. A frame is a section the server timed; its value is its share of its thread.'],
-            flat: ['Profiler - Flat view', 'Frames ranked by the time spent in the frame itself. Expand one to see what called it, which is how a hot frame is followed back to its cause.'],
-            plugins: ['Profiler - Plugins view', 'Time grouped by where it was spent: each plugin, WASM or Bukkit, and Basalt itself.'],
-            flame: ['Profiler - Flame graph', 'Width is time. Click a frame to zoom into it, and the top bar to go back out.'],
+            all: [tr('views.all.title'), tr('views.all.about')],
+            flat: [tr('views.flat.title'), tr('views.flat.about')],
+            plugins: [tr('views.plugins.title'), tr('views.plugins.about')],
+            flame: [tr('views.flame.title'), tr('views.flame.about')],
         }[view];
 
         if (!p.threads.length) {
-            host.innerHTML = `<div class="tv-profile-head"><h2>${titles[0]}</h2></div><div class="glass tv-note">Nothing measurable ran. Start the profiler, let the server do the thing you are investigating, then stop it.</div>`;
+            host.innerHTML = `<div class="tv-profile-head"><h2>${esc(titles[0])}</h2></div><div class="glass tv-note">${etr('nothing_ran')}</div>`;
             return;
         }
 
         const expand =
-            view === 'flame' ? '' : '<button class="tv-btn is-solo" data-expand>Expand all</button><button class="tv-btn is-solo" data-collapse>Collapse all</button>';
-        host.innerHTML = `<div class="tv-profile-head"><h2>${titles[0]}</h2><p>${titles[1]}</p>
+            view === 'flame' ? '' : `<button class="tv-btn is-solo" data-expand>${etr('tree.expand')}</button><button class="tv-btn is-solo" data-collapse>${etr('tree.collapse')}</button>`;
+        host.innerHTML = `<div class="tv-profile-head"><h2>${esc(titles[0])}</h2><p>${esc(titles[1])}</p>
             ${expand ? `<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">${expand}</div>` : ''}</div>
             <div class="glass ${view === 'flame' ? 'tv-flame' : 'tv-tree'}" data-tree></div>`;
 
@@ -841,28 +868,28 @@ class Viewer {
         }
 
         if (!roots.length) {
-            tree.innerHTML = '<p class="tv-note">Nothing to show for this selection.</p>';
+            tree.innerHTML = `<p class="tv-note">${etr('tree.empty')}</p>`;
             return;
         }
         const columns =
             view === 'flat'
                 ? [
-                      ['Self %', 'Share of the total profile time spent in the frame itself, excluding what it calls.'],
-                      ['Self time', 'Time spent in the frame itself. For a caller row, the time it contributed to the frame above.'],
-                      ['Total time', 'Time spent in the frame including everything it calls.'],
-                      ['Calls', 'How many times the frame ran.'],
+                      [tr('columns.self_share'), tr('columns.self_share_flat_hint')],
+                      [tr('columns.self_time'), tr('columns.self_time_hint')],
+                      [tr('columns.total_time'), tr('columns.total_time_hint')],
+                      [tr('columns.calls'), tr('columns.calls_hint')],
                   ]
                 : [
-                      ['Total %', 'Share of the thread or view spent in the frame, including everything it calls.'],
-                      ['Self %', 'Share spent in the frame itself, excluding what it calls.'],
-                      ['Time', 'Time spent in the frame, including everything it calls.'],
-                      ['Calls', 'How many times the frame ran.'],
+                      [tr('columns.total_share'), tr('columns.total_share_hint')],
+                      [tr('columns.self_share'), tr('columns.self_share_hint')],
+                      [tr('columns.time'), tr('columns.time_hint')],
+                      [tr('columns.calls'), tr('columns.calls_hint')],
                   ];
         const inner = document.createElement('div');
         inner.className = 'tv-inner';
-        inner.innerHTML = `<div class="tv-head"><span class="tv-caret"></span><span class="tv-main" title="Frame name">Name</span>${columns
-            .map(([name, hint]) => `<span class="tv-cell" title="${esc(hint)}">${name}</span>`)
-            .join('')}<span class="tv-mini-head" title="Bar width is the share of the thread or view; colour is the self time.">Bar</span></div>`;
+        inner.innerHTML = `<div class="tv-head"><span class="tv-caret"></span><span class="tv-main" title="${etr('columns.name_hint')}">${etr('columns.name')}</span>${columns
+            .map(([name, hint]) => `<span class="tv-cell" title="${esc(hint)}">${esc(name)}</span>`)
+            .join('')}<span class="tv-mini-head" title="${etr('columns.bar_hint')}">${etr('columns.bar')}</span></div>`;
         tree.appendChild(inner);
         this.appendNodes(inner, roots, 0, view);
     }
@@ -877,7 +904,7 @@ class Viewer {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'tv-more';
-        button.textContent = `${small.length} more frames under 0.1% (${fmtMs(sum(small.map((v) => v.value)))} total)`;
+        button.textContent = tr('tree.more', { count: small.length, limit: `${fixed(0.1, 1)}%`, time: fmtMs(sum(small.map((v) => v.value))) });
         button._reveal = () => {
             const rows = small.map((v) => this.nodeEl(v, depth, view));
             button.replaceWith(...rows);
@@ -908,14 +935,14 @@ class Viewer {
         // Colour by the node's own time where it has one; threads and plugin groups keep the shown value.
         const ownShare = v.isThread ? 0 : v.label || v.self == null ? share : v.denominator > 0 ? v.self / v.denominator : 0;
         const heat = heatOf(ownShare);
-        const pct = (x) => `${(x * 100).toFixed(x >= 0.1 ? 1 : 2)}%`;
+        const pct = (x) => `${fixed(x * 100, x >= 0.1 ? 1 : 2)}%`;
         const dot = v.name.lastIndexOf('.');
         const named = v.isThread || v.label ? esc(v.name) : dot > 0 ? `<em>${esc(v.name.slice(0, dot + 1))}</em>${esc(v.name.slice(dot + 1))}` : esc(v.name);
         const marked = this.matches(v) ? `<mark>${named}</mark>` : named;
-        const sub = v.label ? `<span class="tv-sub">${v.label}</span>` : '';
+        const sub = v.label ? `<span class="tv-sub">${esc(v.label)}</span>` : '';
         const hasSelf = !v.isThread && v.self != null && !(v.label && !v.self);
         const selfText = hasSelf ? pct(v.denominator > 0 ? v.self / v.denominator : 0) : '-';
-        const selfTitle = hasSelf ? ` title="Self time: ${fmtMs(v.self)}"` : '';
+        const selfTitle = hasSelf ? ` title="${etr('tree.self_time', { time: fmtMs(v.self) })}"` : '';
         const selfCell = `<span class="tv-cell"><span class="tv-badge heat-${heat}"${selfTitle}>${selfText}</span></span>`;
         const cell = (text) => `<span class="tv-cell">${text}</span>`;
         const calls = v.isThread || (v.label && !v.calls) ? '-' : num(v.calls);
@@ -991,7 +1018,7 @@ class Viewer {
             const bar = document.createElement('div');
             bar.className = 'tv-dim';
             bar.style.cssText = 'font-size:.75rem;padding:.2rem .3rem .5rem;cursor:pointer';
-            bar.textContent = root ? `Zoomed into ${root.name}. Click here to zoom out.` : 'All threads. Click a frame to zoom in.';
+            bar.textContent = root ? tr('flame.zoomed', { name: root.name }) : tr('flame.all');
             bar.addEventListener('click', () => {
                 state.flame = null;
                 draw();
@@ -1025,7 +1052,7 @@ class Viewer {
                     const dim = state.query && !this.matches(v) && !this.below(v);
                     f.style.cssText = `left:${left}%;width:calc(${width}% - 1px);background:${dim ? '#2c303a' : `hsl(${Math.max(8, 52 - heatShare * 50)} 78% ${62 - heatShare * 10}%)`}${dim ? ';color:#949aa6' : ''}`;
                     f.textContent = v.name;
-                    f.title = `${v.name}\n${fmtMs(v.value)} (${((v.value / total) * 100).toFixed(2)}% of the view)\n${num(v.calls)} calls`;
+                    f.title = `${v.name}\n${tr('flame.share', { time: fmtMs(v.value), percent: `${fixed((v.value / total) * 100, 2)}%` })}\n${tr('flame.calls', { count: num(v.calls) })}`;
                     f.addEventListener('click', () => {
                         if (v.children().length) {
                             state.flame = v;

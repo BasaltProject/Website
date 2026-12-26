@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Support\TimingReports;
 use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -180,6 +182,40 @@ class TranslationsTest extends TestCase
         app()->setLocale('es');
 
         $this->assertStringContainsString('Algo ha fallado.', view('errors.500')->render());
+    }
+
+    public function test_the_timings_pages_are_translated(): void
+    {
+        Storage::fake('local');
+        $key = TimingReports::store((string) json_encode(['format' => TimingReports::FORMAT, 'version' => 3]));
+        $days = TimingReports::RETENTION_DAYS;
+
+        foreach (['en' => ['Timings report', 'Open a timings report', "Reports are kept for $days days."], 'es' => ['Informe de timings', 'Abrir un informe de timings', "Los informes se guardan durante $days días."]] as $locale => [$title, $openTitle, $retention]) {
+            $headers = ['Accept-Language' => $locale];
+
+            $report = $this->get("/timings/$key", $headers)->assertOk()->assertSee("<title>$title - Basalt</title>", false)->assertSee($retention);
+            $open = $this->get('/timings', $headers)->assertOk()->assertSee("<title>$openTitle - Basalt</title>", false);
+
+            foreach ([$report, $open] as $page) {
+                $this->assertSame(1, preg_match('/data-strings="([^"]*)"/', $page->getContent(), $match));
+                $strings = json_decode(html_entity_decode($match[1], ENT_QUOTES), true);
+
+                $this->assertSame(trans('timings.viewer', [], $locale), $strings);
+                $this->assertSame(array_keys(Arr::dot(trans('timings.viewer', [], 'en'))), array_keys(Arr::dot($strings)));
+            }
+        }
+    }
+
+    public function test_the_timings_viewer_and_its_strings_match(): void
+    {
+        preg_match_all("/\\b(?:tr|etr|rich)\\('([\\w.]+)'/", file_get_contents(resource_path('js/timings.js')), $matches);
+
+        $used = array_unique($matches[1]);
+        $defined = array_keys(Arr::dot(trans('timings.viewer', [], 'en')));
+        sort($used);
+        sort($defined);
+
+        $this->assertSame($defined, $used);
     }
 
     private function fakeGitHub(): void
