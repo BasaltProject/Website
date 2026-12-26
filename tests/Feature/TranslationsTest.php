@@ -74,7 +74,7 @@ class TranslationsTest extends TestCase
             ->assertSee('En desarrollo temprano')
             ->assertSee('Saltar al contenido')
             ->assertSee(config('basalt.minecraft.bedrock'))
-            ->assertSee(__('home.timings.title', [], 'es'))
+            ->assertSee(__('home.worlds.title', [], 'es'))
             ->assertSee('data-copy="Copiar"', false)
             ->assertDontSee('Download Basalt')
             ->assertDontSee('home.hero');

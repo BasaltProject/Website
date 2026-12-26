@@ -11,41 +11,18 @@ new class extends Component
         $view->title(__('home.title'));
     }
 
-    public function products(): array
+    /** What resources/js/worlds.js reads from data-strings. */
+    public function worldStrings(): array
     {
         return [
-            [
-                'name' => 'Basalt Server',
-                ...__('home.products.server'),
-                'route' => 'projects.server',
-                'repo' => 'basalt.repos.server',
+            'sees' => __('home.worlds.sees'),
+            'placed' => __('home.worlds.placed'),
+            'blocks' => __('home.worlds.blocks'),
+            'clients' => [
+                'java' => __('home.worlds.clients.java', ['version' => config('basalt.minecraft.current')]),
+                'legacy' => __('home.worlds.clients.legacy'),
+                'bedrock' => __('home.worlds.clients.bedrock', ['version' => config('basalt.minecraft.bedrock')]),
             ],
-            [
-                'name' => 'Basalt Proxy',
-                ...__('home.products.proxy'),
-                'route' => 'projects.proxy',
-                'repo' => 'basalt.repos.proxy',
-            ],
-        ];
-    }
-
-    /**
-     * Excerpt of a real timings report recorded on 2026-11-02. Measured data: never invent or adjust it.
-     * Rows are [name, depth, seconds, share %, self share %, calls].
-     */
-    public function timings(): array
-    {
-        return [
-            ['tick', 0, 71.8, 100.0, 1.7, 2069],
-            ['region.world', 1, 70.1, 97.6, 0.2, 2069],
-            ['world.Entity tick', 2, 33.4, 46.5, 1.1, 2069],
-            ['entity.cod', 3, 6.5, 9.1, 9.1, 34213],
-            ['entity.pufferfish', 3, 4.1, 5.7, 5.7, 5943],
-            ['entity.creeper', 3, 4.0, 5.5, 5.5, 41399],
-            ['tick.tasks', 2, 13.7, 19.1, 19.1, 2069],
-            ['world.Mob spawning', 2, 5.4, 7.5, 7.5, 2069],
-            ['world.Fluid tick', 2, 5.3, 7.3, 7.3, 2069],
-            ['world.Random block tick', 2, 4.7, 6.6, 6.6, 2069],
         ];
     }
 };
@@ -54,21 +31,17 @@ new class extends Component
 
 <div>
     @php
-        $code = fn (string $text) => '<code class="font-mono text-[.9em] whitespace-nowrap text-ink">'.$text.'</code>';
         $link = 'text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-soft';
+        $docs = fn (string $slug, string $anchor = '') => route('docs.show', ['section' => 'server', 'slug' => $slug]).$anchor;
     @endphp
 
     <section class="relative overflow-hidden">
         <div class="px-4">
             <div class="mx-auto max-w-6xl">
                 <div class="relative z-10 pt-10 pb-12 md:pt-16 lg:w-1/2 lg:pb-24">
-                    <h1 class="heading-page">
-                        {{ __('home.hero.title') }}
-                    </h1>
+                    <h1 class="heading-page">{{ __('home.hero.title') }}</h1>
 
-                    <p class="mt-7 max-w-xl text-[clamp(1rem,2.1vw,1.18rem)] leading-relaxed text-soft">
-                        {{ __('home.hero.body', ['version' => config('basalt.minecraft.current')]) }}
-                    </p>
+                    <p class="mt-7 max-w-xl text-[clamp(1rem,2.1vw,1.18rem)] leading-relaxed text-soft">{{ __('home.hero.body') }}</p>
 
                     <div class="mt-10 flex flex-wrap items-center gap-3">
                         <a href="{{ route('projects') }}" wire:navigate class="btn btn-primary">
@@ -80,6 +53,8 @@ new class extends Component
                         <a href="{{ route('docs') }}" wire:navigate class="btn btn-ghost">{{ __('home.read_docs') }}</a>
                     </div>
 
+                    <p class="mt-5 max-w-xl text-sm text-muted">{{ __('home.hero.facts', ['version' => config('basalt.minecraft.current')]) }}</p>
+
                     <div class="max-w-xl [&>div]:mt-8">
                         <x-early-development product="Basalt" />
                     </div>
@@ -90,69 +65,149 @@ new class extends Component
         <x-basalt-deltas />
     </section>
 
-    <div class="border-y border-line bg-surface px-4">
-        <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-7 py-8 sm:grid-cols-4">
-            @foreach ([
-                ['Minecraft', config('basalt.minecraft.current'), __('home.stats.minecraft_note')],
-                ['Cross-play', __('home.stats.crossplay_value'), __('home.stats.crossplay_note')],
-                [__('home.stats.platforms'), count(config('basalt.platforms')), 'macOS, Linux, Windows, Android, FreeBSD'],
-                [__('home.stats.license'), 'GPL-3.0', __('home.stats.license_note')],
-            ] as [$label, $value, $note])
-                <div>
-                    <dt class="text-sm text-muted">{{ $label }}</dt>
-                    <dd class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ $value }}</dd>
-                    <dd class="mt-1 text-sm text-soft">{{ $note }}</dd>
-                </div>
-            @endforeach
-        </dl>
-    </div>
+    @php
+        $strings = $this->worldStrings();
+    @endphp
 
-    <section class="px-4 pt-16 pb-12 lg:pt-20 lg:pb-16">
+    <section class="border-t border-line px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="max-w-2xl">
-                <h2 class="heading-section">{{ __('home.editions.title') }}</h2>
-                <p class="mt-5 text-lg leading-relaxed text-soft">{{ __('home.editions.body') }}</p>
+            <h2 class="heading-section">{{ __('home.worlds.title') }}</h2>
+            <p class="mt-5 max-w-2xl text-lg leading-relaxed text-soft">{{ __('home.worlds.body') }}</p>
+
+            <div class="mt-8" data-worlds data-strings="{{ json_encode($strings) }}" wire:ignore>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('home.worlds.choose') }}">
+                        @foreach (['basalt' => 'bg-[#55565b]', 'cherry' => 'bg-[#dca3a6]', 'glowstone' => 'bg-[#e0ab5c]'] as $block => $swatch)
+                            <button type="button" data-block="{{ $block }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 text-sm text-soft transition-colors hover:text-ink aria-pressed:border-line-strong aria-pressed:bg-raised aria-pressed:text-ink">
+                                <span class="size-3.5 rounded-xs {{ $swatch }}" aria-hidden="true"></span>
+                                {{ $strings['blocks'][$block] }}
+                            </button>
+                        @endforeach
+                    </div>
+                    <div class="flex items-center gap-4 max-sm:w-full max-sm:justify-between">
+                        <button type="button" data-reset class="min-h-10 cursor-pointer text-sm text-muted transition-colors hover:text-ink">{{ __('home.worlds.reset') }}</button>
+                        <button type="button" data-place class="btn btn-ghost cursor-pointer px-4 py-2 text-sm">{{ __('home.worlds.place') }}</button>
+                    </div>
+                </div>
+
+                {{-- worlds.js moves data-main to the window being watched. --}}
+                <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-flow-dense lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-2 lg:gap-4">
+                    @foreach ([
+                        ['java', 'border-t-crimson', 'basalt'],
+                        ['legacy', 'border-t-gold', 'stone'],
+                        ['bedrock', 'border-t-warped', 'basalt'],
+                    ] as [$client, $colour, $sees])
+                        <figure data-client="{{ $client }}" @if ($loop->first) data-main @endif class="flex min-w-0 flex-col overflow-hidden rounded-panel border border-line bg-[#0c0d10] data-main:-order-1 max-lg:data-main:col-span-2 lg:data-main:col-start-1 lg:data-main:row-span-2 lg:data-main:row-start-1">
+                            <figcaption class="flex flex-wrap items-center justify-between gap-x-3 border-t-2 {{ $colour }} px-3 py-2 text-sm">
+                                <span class="font-semibold text-ink">{{ $strings['clients'][$client] }}</span>
+                                <span data-sees class="text-soft">{{ str_replace(':block', $strings['blocks'][$sees], $strings['sees']) }}</span>
+                            </figcaption>
+                            <canvas class="my-auto block aspect-[508/398] w-full touch-manipulation" role="img" aria-label="{{ __('home.worlds.canvas', ['client' => $strings['clients'][$client]]) }}"></canvas>
+                            <button type="button" data-look @if ($loop->first) hidden @endif class="min-h-10 cursor-pointer border-t border-line px-3 text-sm text-soft transition-colors hover:bg-raised hover:text-ink">{{ __('home.worlds.look') }}</button>
+                        </figure>
+                    @endforeach
+                </div>
+
+                <p data-status role="status" class="mt-3 min-h-5 text-sm text-muted"></p>
             </div>
 
-            <table class="mt-10 w-full border-collapse text-left max-md:block">
-                <thead class="max-md:sr-only">
-                    <tr class="border-b border-line">
-                        @foreach (['client', 'versions', 'port', 'how'] as $column)
-                            <th scope="col" class="py-3 pr-6 text-sm font-medium text-muted">{{ __('home.editions.columns.'.$column) }}</th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody class="max-md:block max-md:border-t max-md:border-line">
-                    @foreach ([
-                        ['java', config('basalt.minecraft.current'), 'TCP 25565'],
-                        ['older', __('home.editions.rows.older.versions', ['oldest' => '1.8']), 'TCP 25565'],
-                        ['bedrock', __('home.editions.rows.bedrock.versions', ['version' => config('basalt.minecraft.bedrock')]), 'UDP/TCP 19132'],
-                    ] as [$row, $versions, $port])
-                        <tr class="border-b border-line max-md:block max-md:py-5 md:align-baseline">
-                            <th scope="row" class="font-medium text-soft max-md:block md:py-5 md:pr-6">{{ __('home.editions.rows.'.$row.'.client') }}</th>
-                            <td class="text-[1.1rem] font-semibold text-ink max-md:mt-1 max-md:block md:py-5 md:pr-6">{{ $versions }}</td>
-                            <td class="text-sm text-soft max-md:mt-1 max-md:block md:py-5 md:pr-6 md:whitespace-nowrap">
-                                <span class="text-xs text-muted md:hidden" aria-hidden="true">{{ __('home.editions.columns.port') }}</span>
-                                <span class="font-mono">{{ $port }}</span>
-                            </td>
-                            <td class="leading-relaxed text-soft max-md:mt-2 max-md:block md:w-2/5 md:py-5">{{ __('home.editions.rows.'.$row.'.how') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-            <p class="mt-6 max-w-2xl leading-relaxed text-soft">{{ __('home.editions.limits') }}</p>
-            <p class="mt-4"><a href="{{ route('docs.show', ['section' => 'server', 'slug' => 'compatibility']) }}" wire:navigate class="{{ $link }}">{{ __('home.editions.docs') }}</a></p>
+            <p class="mt-4 max-w-3xl leading-relaxed text-soft">{{ __('home.worlds.note') }}</p>
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{{ __('home.worlds.limits') }}</p>
+            <p class="mt-3"><a href="{{ $docs('compatibility') }}" wire:navigate class="{{ $link }}">{{ __('home.worlds.docs') }}</a></p>
         </div>
     </section>
 
     <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <h2 class="heading-section">{{ __('home.plugins.title') }}</h2>
+            <div class="max-w-2xl">
+                <h2 class="heading-section">{{ __('home.bring.title') }}</h2>
+                <p class="mt-5 text-lg leading-relaxed text-soft">{{ __('home.bring.body') }}</p>
+            </div>
 
-            <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-                <div class="[&>.code-block]:my-0!">
-                    <x-code lang="lua" file="main.lua">
+            <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10"
+                 x-data="{
+                    selected: 'world',
+                    move(event) {
+                        const tabs = [...this.$refs.tree.querySelectorAll('[role=tab]')];
+                        const current = tabs.indexOf(event.target);
+                        const next = {
+                            ArrowDown: current + 1, ArrowRight: current + 1,
+                            ArrowUp: current - 1, ArrowLeft: current - 1,
+                            Home: 0, End: tabs.length - 1,
+                        }[event.key];
+                        if (current < 0 || next === undefined) return;
+                        event.preventDefault();
+                        const tab = tabs[(next + tabs.length) % tabs.length];
+                        this.selected = tab.dataset.item;
+                        tab.focus();
+                    },
+                 }">
+                @php
+                    // [item or null for a folder, label, indentation]
+                    $tree = [
+                        [null, 'my-server/', 'pl-3'],
+                        ['world', 'world/', 'pl-7'],
+                        ['properties', 'server.properties', 'pl-7'],
+                        [null, 'plugins/', 'pl-7'],
+                        ['jar', 'your-plugin.jar', 'pl-11'],
+                        ['lua', 'greeter/main.lua', 'pl-11'],
+                        ['wasm', 'minigame.bspkg', 'pl-11'],
+                    ];
+                @endphp
+                <div x-ref="tree" x-on:keydown="move($event)" role="tablist" aria-orientation="vertical" aria-label="{{ __('home.bring.tree') }}" class="self-start rounded-panel border border-line bg-[#0c0d10] py-3 font-mono text-sm">
+                    @foreach ($tree as [$item, $label, $indent])
+                        @if ($item === null)
+                            <div role="presentation" class="border-l-2 border-transparent py-2 pr-3 text-muted {{ $indent }}">{{ $label }}</div>
+                        @else
+                            <button type="button" role="tab" id="bring-tab-{{ $item }}" data-item="{{ $item }}" aria-controls="bring-panel-{{ $item }}"
+                                    aria-selected="{{ $item === 'world' ? 'true' : 'false' }}" tabindex="{{ $item === 'world' ? '0' : '-1' }}"
+                                    x-bind:aria-selected="(selected === '{{ $item }}').toString()" x-bind:tabindex="selected === '{{ $item }}' ? 0 : -1"
+                                    x-on:click="selected = '{{ $item }}'"
+                                    class="block min-h-10 w-full cursor-pointer border-l-2 border-transparent py-2 pr-3 text-left text-soft transition-colors hover:text-ink aria-selected:border-crimson aria-selected:bg-raised aria-selected:text-ink {{ $indent }}">{{ $label }}</button>
+                        @endif
+                    @endforeach
+                </div>
+
+                <div class="lg:min-h-[30rem]">
+                    @foreach ([
+                        'world' => $docs('worlds', '#importing-a-world'),
+                        'properties' => $docs('installation', '#first-start'),
+                        'jar' => $docs('bukkit-plugins'),
+                        'lua' => $docs('lang-lua'),
+                        'wasm' => $docs('lua-or-wasm'),
+                    ] as $item => $href)
+                        {{-- Without JavaScript every panel stays readable; with it, the others wait hidden until Alpine takes over. --}}
+                        <div role="tabpanel" id="bring-panel-{{ $item }}" aria-labelledby="bring-tab-{{ $item }}" tabindex="0"
+                             x-show="selected === '{{ $item }}'" x-bind:data-live="true"
+                             @class(['not-data-live:[@media(scripting:enabled)]:hidden' => $item !== 'world'])>
+                            <h3 class="text-xl font-semibold text-ink">{{ __('home.bring.items.'.$item.'.title') }}</h3>
+                            <p class="mt-3 max-w-2xl leading-relaxed text-soft">{{ __('home.bring.items.'.$item.'.body') }}</p>
+
+                            @if ($item === 'world')
+                                <div class="mt-5 [&>.code-block]:my-0!">
+                                    <x-code lang="toml" file="config/worlds.toml">
+[worlds.world]
+default = true
+dimension = "overworld"
+
+[worlds.world_nether]
+dimension = "nether"
+linked_to = "world"
+                                    </x-code>
+                                </div>
+                            @elseif ($item === 'properties')
+                                <div class="mt-5 space-y-3 [&>.code-block]:my-0!">
+                                    <x-code file="server.properties">
+max-players=50
+                                    </x-code>
+                                    <x-code lang="toml" file="config/server.toml">
+[server]
+max-players = 50
+                                    </x-code>
+                                </div>
+                            @elseif ($item === 'lua')
+                                <div class="mt-5 [&>.code-block]:my-0!">
+                                    <x-code lang="lua" file="main.lua">
 basalt.on("player.join", function(event)
     local player = event.player
     local visits = (player:get_data("visits", 0) or 0) + 1
@@ -162,104 +217,47 @@ basalt.on("player.join", function(event)
         n = visits,
     })
 end)
-
-basalt.command("greeter hello [times: int 1..5]", function(command)
-    for _ = 1, command:arg("times") or 1 do
-        command:reply("Hello, {name}", { name = command.sender })
-    end
-end)
-                    </x-code>
-                </div>
-
-                <div class="divide-y divide-line">
-                    @foreach (['lua', 'wasm', 'bukkit'] as $kind)
-                        <div class="py-6 first:pt-0 last:pb-0">
-                            <h3 class="text-lg font-semibold text-ink">{{ __('home.plugins.'.$kind.'_title') }}</h3>
-                            <p class="mt-2 leading-relaxed text-soft">{!! strtr(e(__('home.plugins.'.$kind)), ['plugins/' => $code('plugins/')]) !!}</p>
-                            @if ($kind === 'bukkit')
-                                <p class="mt-3"><a href="{{ route('docs.show', ['section' => 'server', 'slug' => 'bukkit-plugins']) }}" wire:navigate class="{{ $link }}">{{ __('home.plugins.bukkit_docs') }}</a></p>
+                                    </x-code>
+                                </div>
+                            @elseif ($item === 'wasm')
+                                <div class="mt-5 [&>.code-block]:my-0!">
+                                    <x-code lang="rust" file="src/lib.rs">
+fn on_join(ctx: Ctx) {
+    let player = events::player(ctx);
+    if player == 0 {
+        return;
+    }
+    let name = players::name(player).unwrap_or_default();
+    players::send(player, "<green>Welcome, {name}!", &Args::new().add("name", &name));
+}
+                                    </x-code>
+                                </div>
                             @endif
+
+                            <p class="mt-4"><a href="{{ $href }}" wire:navigate class="{{ $link }}">{{ __('home.bring.items.'.$item.'.link') }}</a></p>
                         </div>
                     @endforeach
                 </div>
             </div>
-
-            <p class="mt-10 max-w-2xl leading-relaxed text-soft">{{ __('home.plugins.limits') }}</p>
-            <p class="mt-4"><a href="{{ route('docs.show', ['section' => 'server', 'slug' => 'plugins']) }}" wire:navigate class="{{ $link }}">{{ __('home.plugins.docs') }}</a></p>
         </div>
     </section>
 
-    <section class="px-4 py-12 lg:py-16">
+    <section class="px-4 pt-12 pb-16 lg:pt-16 lg:pb-20">
         <div class="mx-auto max-w-6xl">
-            <div class="max-w-2xl">
-                <h2 class="heading-section">{{ __('home.timings.title') }}</h2>
-                <p class="mt-5 text-lg leading-relaxed text-soft">{!! strtr(e(__('home.timings.body')), ['/timings start' => $code('/timings start'), '/timings report' => $code('/timings report')]) !!}</p>
-            </div>
+            <h2 class="heading-section">{{ __('home.projects.title') }}</h2>
 
-            <figure class="mt-10">
-                <div class="rounded-panel border border-line bg-[#0c0d10] px-3 py-2 sm:px-5 sm:py-3">
-                    <table class="w-full border-collapse text-left font-mono text-sm">
-                        <thead>
-                            <tr class="border-b border-line text-xs text-muted">
-                                <th scope="col" class="py-2 pr-3 font-medium">{{ __('timings.viewer.columns.name') }}</th>
-                                <th scope="colgroup" colspan="2" class="py-2 font-medium">{{ __('home.timings.share') }}</th>
-                                <th scope="col" class="py-2 pl-5 text-right font-medium max-sm:hidden">{{ __('timings.viewer.columns.total_time') }}</th>
-                                <th scope="col" class="py-2 pl-5 text-right font-medium max-sm:hidden">{{ __('timings.viewer.columns.calls') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($this->timings() as [$name, $depth, $seconds, $share, $self, $calls])
-                                <tr>
-                                    <th scope="row" class="py-1.5 pr-3 font-normal text-ink">
-                                        <span @class(['block', ['', 'pl-2 sm:pl-5', 'pl-4 sm:pl-10', 'pl-6 sm:pl-15'][$depth]])>{{ $name }}</span>
-                                    </th>
-                                    <td class="w-16 py-1.5 sm:w-1/3">
-                                        <span class="block h-2 bg-line" aria-hidden="true">
-                                            <span @class(['block h-2', 'bg-gold' => $self >= 8, 'bg-ash' => $self < 8]) style="width: {{ $share }}%"></span>
-                                        </span>
-                                    </td>
-                                    <td class="py-1.5 pl-3 text-right whitespace-nowrap text-soft">{{ \Illuminate\Support\Number::format($share, precision: 1, locale: app()->getLocale()) }}%</td>
-                                    <td class="py-1.5 pl-5 text-right whitespace-nowrap text-soft max-sm:hidden">{{ \Illuminate\Support\Number::format($seconds, precision: 1, locale: app()->getLocale()) }} s</td>
-                                    <td class="py-1.5 pl-5 text-right whitespace-nowrap text-soft max-sm:hidden">{{ \Illuminate\Support\Number::format($calls, locale: app()->getLocale()) }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <figcaption class="mt-4 text-sm text-muted">{{ __('home.timings.caption', ['seconds' => 103, 'cpu' => 'Apple M2', 'players' => 1, 'entities' => 168, 'version' => '26.2.0-dev']) }}</figcaption>
-            </figure>
-
-            <p class="mt-4"><a href="{{ route('docs.show', ['section' => 'server', 'slug' => 'operations']) }}#profiling" wire:navigate class="{{ $link }}">{{ __('home.timings.docs') }}</a></p>
-        </div>
-    </section>
-
-    <section class="px-4 py-12 lg:py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="max-w-2xl">
-                <h2 class="heading-section">{{ __('home.projects.title') }}</h2>
-                <p class="mt-5 text-lg leading-relaxed text-soft">
-                    {!! strtr(e(__('home.projects.intro')), [':wire' => '<a href="'.e(config('basalt.repos.wire')).'" target="_blank" rel="noopener noreferrer" class="'.$link.'">Wire</a>']) !!}
-                </p>
-            </div>
-
-            <div class="mt-12 grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                @foreach ($this->products() as $index => $product)
-                    <article class="flex flex-col py-10 first:pt-0 last:pb-0 lg:py-0 lg:pr-12 lg:last:pr-0 lg:last:pl-12">
-                        <h3 class="text-2xl font-semibold tracking-tight text-ink">{{ $product['name'] }}</h3>
-                        <p class="mt-1.5 text-sm text-muted">{{ $product['tagline'] }}</p>
-                        <p class="mt-5 leading-relaxed text-soft">{{ $product['body'] }}</p>
-
-                        <ul class="mt-7 divide-y divide-line border-y border-line text-sm text-soft">
-                            @foreach ($product['points'] as $point)
-                                <li class="py-3">{{ $point }}</li>
-                            @endforeach
-                        </ul>
-
-                        <div class="mt-auto flex flex-wrap gap-3 pt-9">
-                            <a href="{{ route($product['route']) }}" wire:navigate class="btn {{ $index === 1 ? 'btn-warped' : 'btn-primary' }} py-2.5 text-sm">{{ __('home.projects.get', ['name' => $product['name']]) }}</a>
-                            <a href="{{ config($product['repo']) }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost py-2.5 text-sm">{{ __('home.projects.source') }}</a>
+            <div class="mt-10 grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+                @foreach ([
+                    ['server', 'Basalt Server', 'projects.server', 'btn-primary'],
+                    ['proxy', 'Basalt Proxy', 'projects.proxy', 'btn-warped'],
+                ] as [$key, $name, $route, $button])
+                    <div class="flex flex-col items-start py-8 first:pt-0 last:pb-0 lg:py-0 lg:pr-12 lg:last:pr-0 lg:last:pl-12">
+                        <h3 class="text-2xl font-semibold tracking-tight text-ink">{{ $name }}</h3>
+                        <p class="mt-3 leading-relaxed text-soft">{{ __('home.projects.'.$key) }}</p>
+                        <div class="mt-auto pt-6">
+                            <a href="{{ route($route) }}" wire:navigate class="btn {{ $button }} py-2.5 text-sm">{{ __('home.projects.get', ['name' => $name]) }}</a>
                         </div>
-                    </article>
+                    </div>
                 @endforeach
             </div>
         </div>

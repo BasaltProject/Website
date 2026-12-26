@@ -99,6 +99,10 @@ function mountTimings() {
     if (root && !root.dataset.ready) import('./timings.js').then((module) => module.mount(root));
 }
 
+function mountWorlds() {
+    if (document.querySelector('[data-worlds]')) import('./worlds.js').then((module) => module.initWorlds());
+}
+
 // Keep the sidebar where it was across wire:navigate; otherwise centre the active page.
 // The old snapshot is painted at the new page's scroll position, which flashes the top of the
 // old page when navigating from below. Shift it by the scroll difference so it stays in place.
@@ -154,6 +158,7 @@ function init() {
     initScrollSpy();
     restoreSidebar();
     mountTimings();
+    mountWorlds();
 
     if (usesMac()) document.querySelectorAll('[data-kbd]').forEach((el) => (el.textContent = '⌘K'));
 }
