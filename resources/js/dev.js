@@ -3,6 +3,9 @@
 
 let savedSidebar = null;
 
+// The labels come from the page, so they follow its language. Read at use time: wire:navigate swaps them.
+const copyText = () => document.getElementById('content').dataset;
+
 function addCopyButtons() {
     document.querySelectorAll('.code-block').forEach((block) => {
         if (block.querySelector('.code-copy')) return;
@@ -10,8 +13,8 @@ function addCopyButtons() {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'code-copy';
-        button.textContent = 'Copy';
-        button.setAttribute('aria-label', 'Copy code to clipboard');
+        button.textContent = copyText().copy;
+        button.setAttribute('aria-label', copyText().copyLabel);
         block.appendChild(button);
     });
 }
@@ -25,14 +28,14 @@ document.addEventListener('click', async (event) => {
 
     try {
         await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
-        button.textContent = 'Copied';
+        button.textContent = copyText().copyDone;
         button.setAttribute('data-copied', '');
     } catch {
-        button.textContent = 'Press Ctrl+C';
+        button.textContent = copyText().copyFailed;
     }
 
     setTimeout(() => {
-        button.textContent = 'Copy';
+        button.textContent = copyText().copy;
         button.removeAttribute('data-copied');
     }, 1600);
 });

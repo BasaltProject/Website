@@ -7,10 +7,9 @@
         <path d="M12 9v4M12 17h.01"/>
     </svg>
     <div>
-        <p class="text-[.85rem] font-bold tracking-[.08em] text-[#14100d] uppercase">Early development</p>
+        <p class="text-[.85rem] font-bold tracking-[.08em] text-[#14100d] uppercase">{{ __('components.early_development.title') }}</p>
         <p class="mt-1.5 text-[.95rem] leading-relaxed font-medium text-[#14100d]">
-            {{ $product }} is young and not finished. Expect unexpected behaviour, missing features and
-            changes between releases, and keep backups of anything you care about.
+            {{ __('components.early_development.body', ['product' => $product]) }}
         </p>
     </div>
 </div>

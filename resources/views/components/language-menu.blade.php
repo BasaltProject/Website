@@ -7,7 +7,7 @@
 
 {{-- Plain links on purpose: wire:navigate would keep prefetched pages in the old language. --}}
 @if ($mobile)
-    <ul class="flex flex-wrap gap-x-6 px-3" aria-label="{{ __('Language') }}">
+    <ul class="flex flex-wrap gap-x-6 px-3" aria-label="{{ __('layout.language') }}">
         @foreach ($locales as $code => $locale)
             <li>
                 <a href="{{ route('language', $code) }}" rel="nofollow" lang="{{ $code }}" hreflang="{{ $code }}"
@@ -21,7 +21,7 @@
         @endforeach
     </ul>
 @else
-    <div class="relative hidden md:block"
+    <div class="relative hidden lg:block"
          x-data="{ languageOpen: false }"
          x-on:keydown.escape.window="languageOpen = false"
          x-on:click.outside="languageOpen = false"
@@ -30,7 +30,7 @@
                 aria-controls="language-menu" aria-expanded="false" x-bind:aria-expanded="languageOpen.toString()"
                 x-on:click="languageOpen = ! languageOpen">
             <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c-4 3.5-4 9 0 12.5 4-3.5 4-9 0-12.5"/></svg>
-            <span class="sr-only">{{ __('Language') }}</span>
+            <span class="sr-only">{{ __('layout.language') }}</span>
             <span class="text-xs font-semibold uppercase">{{ $current }}</span>
         </button>
 
