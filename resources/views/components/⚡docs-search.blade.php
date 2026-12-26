@@ -43,7 +43,7 @@ new class extends Component
     <div @class([
         'flex items-center border border-line bg-surface transition-colors focus-within:border-line-strong',
         'gap-2 rounded-lg px-3 py-2' => $sidebar,
-        'glass gap-3 rounded-2xl px-5 py-4' => ! $sidebar,
+        'glass gap-3 px-5 py-4' => ! $sidebar,
     ])>
         <svg viewBox="0 0 16 16" @class(['shrink-0 text-muted', 'size-4' => $sidebar, 'size-[17px]' => ! $sidebar]) fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
             <circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>
@@ -81,14 +81,14 @@ new class extends Component
     @if (strlen(trim($query)) >= 2)
         <div wire:key="results-{{ $query }}" @class(['mt-4' => ! $sidebar, 'absolute top-full left-0 z-50 mt-2 w-full lg:w-[30rem]' => $sidebar])>
             @if ($this->results->isEmpty())
-                <div @class(['px-6 py-8 text-center', 'glass rounded-2xl' => ! $sidebar, 'rounded-lg border border-line-strong bg-raised' => $sidebar])>
+                <div @class(['px-6 py-8 text-center', 'glass' => ! $sidebar, 'rounded-lg border border-line-strong bg-raised' => $sidebar])>
                     <p class="text-sm text-soft">Nothing matches "{{ $query }}" yet.</p>
                     <p class="mt-2 text-xs text-muted">Try a command, a file name or a setting.</p>
                 </div>
             @else
                 <ul @class([
                     'divide-y divide-line overflow-hidden',
-                    'glass rounded-2xl' => ! $sidebar,
+                    'glass' => ! $sidebar,
                     'max-h-[70dvh] overflow-y-auto rounded-lg border border-line-strong bg-raised' => $sidebar,
                 ])>
                     @foreach ($this->results as $result)

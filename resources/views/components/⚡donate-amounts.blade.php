@@ -53,7 +53,7 @@ new class extends Component
     $gradient = $this->tier['gradient'] ?? null;
 @endphp
 
-<div class="glass scroll-mt-28 rounded-3xl p-7 md:p-9" id="support"
+<div class="glass scroll-mt-28 p-7 md:p-9" id="support"
      @if ($gradient) style="--tier-from: {{ $gradient[0] }}; --tier-to: {{ $gradient[1] }};" @endif>
     <div class="flex rounded-full border border-line bg-base p-1" role="group" aria-label="{{ __('donate.frequency_label') }}">
         @foreach (['monthly' => __('donate.monthly'), 'once' => __('donate.once')] as $value => $text)
@@ -71,7 +71,7 @@ new class extends Component
         @foreach ($this->amounts() as $value)
             <button type="button" wire:click="$set('amount', {{ $value }})"
                     @class([
-                        'rounded-xl border px-3 py-3.5 text-base font-semibold transition-all duration-150',
+                        'rounded-lg border px-3 py-3.5 text-base font-semibold transition-all duration-150',
                         'amount-selected' => $amount === $value && $gradient,
                         'border-muted bg-base text-ink' => $amount === $value && ! $gradient,
                         'border-line bg-raised text-soft hover:border-slate hover:text-ink' => $amount !== $value,

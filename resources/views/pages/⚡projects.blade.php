@@ -36,8 +36,7 @@ new class extends Component
     <section class="px-4">
         <div class="mx-auto max-w-6xl pt-10 pb-16">
             <div class="max-w-3xl">
-                <span class="pill">{{ __('layout.nav.projects') }}</span>
-                <h1 class="text-crystal mt-7 text-[clamp(2.3rem,5.5vw,3.8rem)] leading-[1.06] font-semibold tracking-[-.03em]">
+                <h1 class="heading-page">
                     {{ __('projects.title') }}
                 </h1>
                 <p class="mt-6 text-lg leading-relaxed text-soft">
@@ -69,8 +68,8 @@ new class extends Component
 
     <section class="px-4 py-16">
         <div class="mx-auto max-w-4xl">
-            <div class="glass rounded-3xl p-8 text-center md:p-14">
-                <h2 class="text-crystal text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-.025em]">{{ __('projects.github.title') }}</h2>
+            <div class="glass p-8 text-center md:p-14">
+                <h2 class="heading-section">{{ __('projects.github.title') }}</h2>
                 <p class="mx-auto mt-5 max-w-xl leading-relaxed text-soft">
                     {{ __('projects.github.body') }}
                 </p>

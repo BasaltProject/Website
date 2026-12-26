@@ -2,9 +2,7 @@
 
 return [
 
-    'title_first' => 'Pay for the work,',
-
-    'title_second' => 'not for the software.',
+    'title' => 'Support Basalt development',
 
     'intro' => 'Basalt is GPL-3.0 and always will be. There is no paid tier, no licence to buy and nothing held back for people who give. What donations buy is time: the hours that go into a server rewritten from scratch instead of forked, and the machines that test it on five platforms.',
 
@@ -15,8 +13,7 @@ return [
     ],
 
     'other' => [
-        'pill' => 'Other ways',
-        'title' => 'Money is not the only thing that helps',
+        'title' => 'Other ways to help',
         'body' => 'A parity bug reported with the steps to reproduce it is worth a great deal, because finding one is most of the work of fixing it.',
         'points' => [
             'Report anything that behaves differently from the official server, with the steps that showed it.',
@@ -27,8 +24,7 @@ return [
     ],
 
     'companies' => [
-        'pill' => 'Companies',
-        'title' => 'Building something on Basalt?',
+        'title' => 'For companies',
         'body' => 'Hosts, networks and studios that depend on it can sponsor the work directly.',
         'note' => 'It does not buy influence over the roadmap or a feature nobody else gets. Vanilla parity is the acceptance criterion whoever is asking.',
     ],
@@ -36,7 +32,7 @@ return [
     'sponsor' => 'Sponsor Basalt',
 
     'thanks' => [
-        'title' => 'Thank you, genuinely.',
+        'title' => 'Thank you',
         'body' => 'Every contribution goes into the work.',
     ],
 

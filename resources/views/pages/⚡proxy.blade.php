@@ -8,21 +8,22 @@ new #[Title('Basalt Proxy')] class extends Component
 };
 ?>
 
+@php
+    $link = 'text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-soft';
+@endphp
+
 <div>
     <section class="px-4">
-        <div class="mx-auto max-w-6xl pt-10 pb-16">
-            <a href="{{ route('projects') }}" wire:navigate class="mb-8 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-warped">
+        <div class="mx-auto max-w-6xl pt-10 pb-12 lg:pb-16">
+            <a href="{{ route('projects') }}" wire:navigate class="mb-8 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
                 {{ __('projects.all') }}
             </a>
 
             <div class="max-w-3xl">
-                <span class="pill">Basalt Proxy</span>
-                <h1 class="text-crystal mt-7 text-[clamp(2.3rem,5.5vw,3.8rem)] leading-[1.06] font-semibold tracking-[-.03em]">
-                    {!! strtr(e(__('proxy.hero.title')), [':highlight' => '<span class="text-warped">'.e(__('proxy.hero.title_highlight')).'</span>']) !!}
-                </h1>
-                <p class="mt-6 text-lg leading-relaxed text-soft">
-                    {{ __('proxy.hero.body') }}
+                <h1 class="heading-page">Basalt Proxy</h1>
+                <p class="mt-6 max-w-2xl text-lg leading-relaxed text-soft">
+                    {{ __('proxy.intro') }}
                 </p>
 
                 <div class="mt-9 flex flex-wrap gap-3">
@@ -42,115 +43,30 @@ new #[Title('Basalt Proxy')] class extends Component
         </div>
     </section>
 
-    <section id="downloads" class="scroll-mt-32 px-4 py-16">
+    <section id="downloads" class="scroll-mt-32 px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <div>
-                <h2 class="text-crystal text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('layout.download') }}</h2>
-                <p class="mt-4 max-w-2xl leading-relaxed text-soft">
-                    {{ __('proxy.download') }}
-                </p>
-            </div>
+            <h2 class="heading-section">{{ __('layout.download') }}</h2>
+            <p class="mt-5 max-w-2xl leading-relaxed text-soft">
+                {{ __('proxy.download') }}
+            </p>
             <div class="mt-9">
                 <x-download-grid :repo="config('basalt.repos.proxy')" project="proxy" accent="warped" />
             </div>
         </div>
     </section>
 
-    <section class="px-4 py-16">
+    <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.network.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.network.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.network.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.network.routes') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.network.health') }}
-                    </p>
+            <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+                <div class="max-w-2xl">
+                    <h2 class="heading-section">{{ __('proxy.routing.title') }}</h2>
+                    <p class="mt-5 leading-relaxed text-soft">{{ __('proxy.routing.body') }}</p>
+                    <p class="mt-4 leading-relaxed text-soft">{{ __('proxy.routing.move') }}</p>
+                    <p class="mt-4 leading-relaxed text-soft">{{ __('proxy.routing.health') }}</p>
+                    <p class="mt-4"><a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => 'backends-and-routing']) }}" wire:navigate class="{{ $link }}">{{ __('proxy.routing.docs') }}</a></p>
                 </div>
-                <div class="self-center">
-                    <dl class="glass divide-y divide-line overflow-hidden rounded-2xl">
-                        @foreach (__('proxy.specs') as [$label, $value])
-                            <div class="flex flex-col gap-1 px-6 py-4 sm:flex-row sm:gap-6">
-                                <dt class="shrink-0 text-muted sm:w-28">{{ $label }}</dt>
-                                <dd class="text-soft">{{ $value }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('layout.nav.plugins') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.wasm.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.wasm.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.wasm.api') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.wasm.limits') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <div class="grid gap-4">
-                        <article class="glass card p-6">
-                            <h3 class="font-semibold tracking-tight text-ink">{{ __('proxy.cards.api.title') }}</h3>
-                            <p class="mt-2.5 leading-relaxed text-soft">{{ __('proxy.cards.api.body') }}</p>
-                        </article>
-                        <article class="glass card p-6">
-                            <h3 class="font-semibold tracking-tight text-ink">{{ __('proxy.cards.client.title') }}</h3>
-                            <p class="mt-2.5 leading-relaxed text-soft">{{ __('proxy.cards.client.body') }}</p>
-                        </article>
-                        <article class="glass card p-6">
-                            <h3 class="font-semibold tracking-tight text-ink">{{ __('proxy.cards.packages.title') }}</h3>
-                            <p class="mt-2.5 leading-relaxed text-soft">{{ __('proxy.cards.packages.body') }}</p>
-                        </article>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="max-w-3xl">
-                <span class="pill">{{ __('proxy.adapters.pill') }}</span>
-                <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.adapters.title') }}</h2>
-                <p class="mt-5 leading-relaxed text-soft">
-                    {{ __('proxy.adapters.body') }}
-                </p>
-                <p class="mt-5 leading-relaxed text-soft">
-                    {{ __('proxy.adapters.early') }}
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.routing.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.routing.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.routing.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.routing.scope') }}
-                    </p>
-                </div>
-                <div class="self-center">
+                <div class="[&>.code-block]:my-0!">
                     <x-code lang="toml" file="config/servers.toml">
 [routing]
 try = ["lobbies"]
@@ -165,248 +81,130 @@ servers = ["lobby-1", "lobby-2"]
 enabled = true
 mode = "status"
                     </x-code>
-                    <p class="mt-5 leading-relaxed text-muted">{{ __('proxy.routing.example') }}</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="px-4 py-16">
+    <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.forwarding.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.forwarding.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.forwarding.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.forwarding.security') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <x-code lang="toml" file="config/servers.toml">
-[servers.survival]
-host = "10.0.0.12"
-port = 25565
-protocol = "auto"
-forwarding = "velocity"
-secret = "replace-with-your-backend-secret"
-                    </x-code>
-                    <p class="mt-5 leading-relaxed text-muted">{{ __('proxy.forwarding.match') }}</p>
-                </div>
+            <div class="max-w-2xl">
+                <h2 class="heading-section">{{ __('proxy.forwarding.title') }}</h2>
+                <p class="mt-5 leading-relaxed text-soft">{{ __('proxy.forwarding.body') }}</p>
             </div>
+
+            <table class="mt-10 w-full border-collapse text-left max-md:block">
+                <thead class="max-md:sr-only">
+                    <tr class="border-b border-line">
+                        @foreach (['scheme', 'proof', 'servers'] as $column)
+                            <th scope="col" class="py-3 pr-6 text-sm font-medium text-muted">{{ __('proxy.forwarding.columns.'.$column) }}</th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody class="max-md:block max-md:border-t max-md:border-line">
+                    @foreach (__('proxy.forwarding.schemes') as [$scheme, $proof, $servers])
+                        <tr class="border-b border-line max-md:block max-md:py-5 md:align-baseline">
+                            <th scope="row" class="text-[1.1rem] font-semibold text-ink max-md:block md:py-5 md:pr-6">{{ $scheme }}</th>
+                            <td class="leading-relaxed text-soft max-md:mt-2 max-md:block md:w-2/5 md:py-5 md:pr-6">
+                                <span class="block text-xs text-muted md:hidden" aria-hidden="true">{{ __('proxy.forwarding.columns.proof') }}</span>
+                                {{ $proof }}
+                            </td>
+                            <td class="leading-relaxed text-soft max-md:mt-2 max-md:block md:w-2/5 md:py-5">
+                                <span class="block text-xs text-muted md:hidden" aria-hidden="true">{{ __('proxy.forwarding.columns.servers') }}</span>
+                                {{ $servers }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+            <p class="mt-8 max-w-2xl border-l-2 border-gold pl-4 leading-relaxed text-ink">{{ __('proxy.forwarding.warning') }}</p>
+            <p class="mt-6"><a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => 'forwarding']) }}" wire:navigate class="{{ $link }}">{{ __('proxy.forwarding.docs') }}</a></p>
         </div>
     </section>
 
-    <section class="px-4 py-16">
+    <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.clients.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.clients.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.clients.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.clients.translation') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.clients.bedrock') }}
-                    </p>
+            <h2 class="heading-section">{{ __('proxy.clients.title') }}</h2>
+
+            <div class="mt-10 grid divide-y divide-line md:grid-cols-2 md:divide-x md:divide-y-0">
+                <div class="pb-8 md:pr-10 md:pb-0">
+                    <h3 class="text-lg font-semibold text-ink">Java Edition</h3>
+                    <p class="mt-2 max-w-2xl leading-relaxed text-soft">{{ __('proxy.clients.java', ['version' => config('basalt.minecraft.current')]) }}</p>
                 </div>
-                <div class="self-center">
-                    <dl class="glass divide-y divide-line overflow-hidden rounded-2xl">
-                        <div class="px-6 py-5">
-                            <dt class="font-semibold text-ink">Java Edition {{ config('basalt.minecraft.current') }}</dt>
-                            <dd class="mt-2 leading-relaxed text-soft">{{ __('proxy.clients.java') }}</dd>
+                <div class="pt-8 md:pt-0 md:pl-10">
+                    <h3 class="text-lg font-semibold text-ink">Bedrock Edition</h3>
+                    <p class="mt-2 max-w-2xl leading-relaxed text-soft">{{ __('proxy.clients.bedrock', ['version' => config('basalt.minecraft.bedrock')]) }}</p>
+                </div>
+            </div>
+
+            <p class="mt-8"><a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => 'bedrock-and-versions']) }}" wire:navigate class="{{ $link }}">{{ __('proxy.clients.docs') }}</a></p>
+        </div>
+    </section>
+
+    <section class="px-4 py-12 lg:py-16">
+        <div class="mx-auto max-w-6xl">
+            <h2 class="heading-section">{{ __('proxy.protection.title') }}</h2>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+                <p class="max-w-2xl leading-relaxed text-soft">{{ __('proxy.protection.body') }}</p>
+                <p class="max-w-2xl border-t border-line pt-6 leading-relaxed text-soft lg:border-t-0 lg:pt-0">{{ __('proxy.protection.limits') }}</p>
+            </div>
+
+            <p class="mt-6"><a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => 'antibot']) }}" wire:navigate class="{{ $link }}">{{ __('proxy.protection.docs') }}</a></p>
+        </div>
+    </section>
+
+    <section class="px-4 py-12 lg:py-16">
+        <div class="mx-auto max-w-6xl">
+            <div class="max-w-2xl">
+                <h2 class="heading-section">{{ __('proxy.plugins.title') }}</h2>
+                <p class="mt-5 leading-relaxed text-soft">{{ __('proxy.plugins.body') }}</p>
+            </div>
+
+            <div class="mt-10 divide-y divide-line border-y border-line">
+                @foreach ([
+                    'lua' => 'lang-lua',
+                    'wasm' => 'plugins',
+                    'java' => 'java-plugins',
+                ] as $kind => $slug)
+                    <div class="grid gap-3 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+                        <h3 class="text-lg font-semibold text-ink">{{ __('proxy.plugins.'.$kind.'.title') }}</h3>
+                        <div class="max-w-2xl">
+                            <p class="leading-relaxed text-soft">{{ __('proxy.plugins.'.$kind.'.body') }}</p>
+                            <p class="mt-3"><a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => $slug]) }}" wire:navigate class="{{ $link }}">{{ __('proxy.plugins.'.$kind.'.link') }}</a></p>
                         </div>
-                        <div class="px-6 py-5">
-                            <dt class="font-semibold text-ink">Bedrock Edition {{ config('basalt.minecraft.bedrock') }}</dt>
-                            <dd class="mt-2 leading-relaxed text-soft">{{ __('proxy.clients.listener') }}</dd>
-                        </div>
-                    </dl>
-                    <a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => 'bedrock-and-versions']) }}" wire:navigate class="mt-5 inline-block text-soft underline decoration-slate underline-offset-4">{{ __('proxy.clients.link') }}</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.protection.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.protection.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.protection.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.protection.checks') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <div class="grid gap-4">
-                        <article class="glass card p-6">
-                            <h3 class="font-semibold tracking-tight text-ink">{{ __('proxy.limits.admission.title') }}</h3>
-                            <p class="mt-2.5 leading-relaxed text-soft">{{ __('proxy.limits.admission.body') }}</p>
-                        </article>
-                        <article class="glass card p-6">
-                            <h3 class="font-semibold tracking-tight text-ink">{{ __('proxy.limits.backpressure.title') }}</h3>
-                            <p class="mt-2.5 leading-relaxed text-soft">{{ __('proxy.limits.backpressure.body') }}</p>
-                        </article>
-                        <article class="glass card p-6">
-                            <h3 class="font-semibold tracking-tight text-ink">{{ __('proxy.limits.balancer.title') }}</h3>
-                            <p class="mt-2.5 leading-relaxed text-soft">{{ __('proxy.limits.balancer.body') }}</p>
-                        </article>
                     </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
 
-    <section class="px-4 py-16">
+    <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.ui.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.ui.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.ui.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.ui.relay') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <x-code lang="toml" file="config/tab_list.toml">
-enabled = true
-
-[ui]
-priority = "proxy"
-
-[profiles.default]
-default = true
-header = ["<bold>MY NETWORK</bold>"]
-footer = [
-    "<gray>Online: <white>%basalt_server_online%</white></gray>",
-    "<gray>%basalt_animation_website%</gray>",
-]
-                    </x-code>
-                </div>
+            <div class="max-w-2xl">
+                <h2 class="heading-section">{{ __('proxy.config.title') }}</h2>
+                <p class="mt-5 leading-relaxed text-soft">{{ __('proxy.config.body') }}</p>
             </div>
-        </div>
-    </section>
 
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.access.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.access.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.access.groups') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.access.commands') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.access.custom') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <x-code lang="toml" file="config/groups.toml">
-[groups.moderator]
-inherits = "default"
-permissions = [
-    "basalt.command.glist",
-    "basalt.command.send",
-    "basalt.command.kick",
-    "basalt.command.ban",
-]
-                    </x-code>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('proxy.operations.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.operations.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.operations.body') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.operations.api') }}
-                    </p>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.operations.reload') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <x-code lang="toml" file="config/remote.toml">
-[api]
-enabled = true
-bind = "127.0.0.1"
-port = 25590
-
-[actions]
-send = true
-kick = false
-reload = false
-                    </x-code>
-                    <p class="mt-5 leading-relaxed text-muted">{{ __('proxy.operations.token') }}</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="px-4 py-16">
-        <div class="mx-auto max-w-6xl">
-            <div class="grid gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="pill">{{ __('server.config.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('proxy.config.title') }}</h2>
-                    <p class="mt-5 leading-relaxed text-soft">
-                        {{ __('proxy.config.body') }}
-                    </p>
-                </div>
-                <div class="self-center">
-                    <x-code file="config/">
-proxy.toml        {!! __('proxy.config.files.proxy') !!}
-servers.toml      {!! __('proxy.config.files.servers') !!}
-antibot.toml      {!! __('proxy.config.files.antibot') !!}
-limits.toml       {!! __('proxy.config.files.limits') !!}
-remote.toml       {!! __('proxy.config.files.remote') !!}
-groups.toml       {!! __('proxy.config.files.groups') !!}
-commands.toml     {!! __('proxy.config.files.commands') !!}
-messages.toml     {!! __('proxy.config.files.messages') !!}
-server_list.toml  {!! __('proxy.config.files.server_list') !!}
-tab_list.toml     {!! __('proxy.config.files.tab_list') !!}
-scoreboard.toml   {!! __('proxy.config.files.scoreboard') !!}
-boss_bar.toml     {!! __('proxy.config.files.boss_bar') !!}
-animations.toml   {!! __('proxy.config.files.animations') !!}
-                    </x-code>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="px-4 pt-8 pb-20">
-        <div class="mx-auto max-w-4xl">
-            <div class="glass rounded-3xl p-8 text-center md:p-14">
-                <h2 class="text-crystal text-[clamp(1.7rem,3.4vw,2.4rem)] leading-tight font-semibold tracking-[-.025em]">{{ __('proxy.cta.title') }}</h2>
-                <p class="mx-auto mt-5 max-w-xl leading-relaxed text-soft">
-                    {{ __('proxy.cta.body') }}
-                </p>
-                <div class="mt-9 flex flex-wrap justify-center gap-3">
-                    <a href="#downloads" class="btn btn-warped">{{ __('projects.download_name', ['name' => 'Basalt Proxy']) }}</a>
-                    <a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => 'introduction']) }}" wire:navigate class="btn btn-ghost">{{ __('home.read_docs') }}</a>
-                </div>
-            </div>
+            <dl class="mt-10 divide-y divide-line border-y border-line">
+                @foreach ([
+                    ['proxy', 'proxy.toml', 'configuration'],
+                    ['servers', 'servers.toml', 'backends-and-routing'],
+                    ['antibot', 'antibot.toml', 'antibot'],
+                    ['limits', 'limits.toml', 'configuration'],
+                    ['groups', 'groups.toml', 'groups-and-permissions'],
+                    ['commands', 'commands.toml', 'commands'],
+                    ['interface', 'server_list.toml, tab_list.toml, scoreboard.toml, boss_bar.toml, animations.toml', 'interface'],
+                    ['messages', 'messages.toml', 'interface'],
+                    ['remote', 'remote.toml', 'remote-api'],
+                ] as [$key, $file, $slug])
+                    <div class="grid gap-1 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+                        <dt class="font-mono text-sm leading-relaxed"><a href="{{ route('docs.show', ['section' => 'proxy', 'slug' => $slug]) }}" wire:navigate class="{{ $link }}">{{ $file }}</a></dt>
+                        <dd class="leading-relaxed text-soft">{{ __('proxy.config.files.'.$key) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
         </div>
     </section>
 </div>

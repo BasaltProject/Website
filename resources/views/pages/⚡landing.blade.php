@@ -54,7 +54,6 @@ new class extends Component
 
 <div>
     @php
-        $h2 = 'text-[clamp(1.75rem,3.2vw,2.4rem)] leading-tight font-semibold tracking-[-.02em] text-ink text-balance';
         $code = fn (string $text) => '<code class="font-mono text-[.9em] whitespace-nowrap text-ink">'.$text.'</code>';
         $link = 'text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-soft';
     @endphp
@@ -63,7 +62,7 @@ new class extends Component
         <div class="px-4">
             <div class="mx-auto max-w-6xl">
                 <div class="relative z-10 pt-10 pb-12 md:pt-16 lg:w-1/2 lg:pb-24">
-                    <h1 class="text-[clamp(2.3rem,4.8vw,3.75rem)] leading-[1.06] font-semibold tracking-[-.03em] text-ink">
+                    <h1 class="heading-page">
                         {{ __('home.hero.title') }}
                     </h1>
 
@@ -111,7 +110,7 @@ new class extends Component
     <section class="px-4 pt-16 pb-12 lg:pt-20 lg:pb-16">
         <div class="mx-auto max-w-6xl">
             <div class="max-w-2xl">
-                <h2 class="{{ $h2 }}">{{ __('home.editions.title') }}</h2>
+                <h2 class="heading-section">{{ __('home.editions.title') }}</h2>
                 <p class="mt-5 text-lg leading-relaxed text-soft">{{ __('home.editions.body') }}</p>
             </div>
 
@@ -149,7 +148,7 @@ new class extends Component
 
     <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
-            <h2 class="{{ $h2 }}">{{ __('home.plugins.title') }}</h2>
+            <h2 class="heading-section">{{ __('home.plugins.title') }}</h2>
 
             <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
                 <div class="[&>.code-block]:my-0!">
@@ -193,12 +192,12 @@ end)
     <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
             <div class="max-w-2xl">
-                <h2 class="{{ $h2 }}">{{ __('home.timings.title') }}</h2>
+                <h2 class="heading-section">{{ __('home.timings.title') }}</h2>
                 <p class="mt-5 text-lg leading-relaxed text-soft">{!! strtr(e(__('home.timings.body')), ['/timings start' => $code('/timings start'), '/timings report' => $code('/timings report')]) !!}</p>
             </div>
 
             <figure class="mt-10">
-                <div class="rounded-[.6rem] border border-line bg-[#0c0d10] px-3 py-2 sm:px-5 sm:py-3">
+                <div class="rounded-panel border border-line bg-[#0c0d10] px-3 py-2 sm:px-5 sm:py-3">
                     <table class="w-full border-collapse text-left font-mono text-sm">
                         <thead>
                             <tr class="border-b border-line text-xs text-muted">
@@ -237,7 +236,7 @@ end)
     <section class="px-4 py-12 lg:py-16">
         <div class="mx-auto max-w-6xl">
             <div class="max-w-2xl">
-                <h2 class="{{ $h2 }}">{{ __('home.projects.title') }}</h2>
+                <h2 class="heading-section">{{ __('home.projects.title') }}</h2>
                 <p class="mt-5 text-lg leading-relaxed text-soft">
                     {!! strtr(e(__('home.projects.intro')), [':wire' => '<a href="'.e(config('basalt.repos.wire')).'" target="_blank" rel="noopener noreferrer" class="'.$link.'">Wire</a>']) !!}
                 </p>

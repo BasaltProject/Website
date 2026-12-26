@@ -48,7 +48,7 @@ new class extends Component
                 <span class="text-soft" aria-current="page">{{ __('builds.releases') }}</span>
             </nav>
 
-            <h1 class="text-crystal text-[clamp(2rem,5vw,3rem)] leading-[1.08] font-semibold tracking-[-.03em]">{{ __('builds.title') }}</h1>
+            <h1 class="heading-page">{{ __('builds.title') }}</h1>
             <p class="mt-4 text-lg text-soft">{!! strtr(e(__('builds.intro')), [':name' => '<span class="'.e($accentText).'">'.e($name).'</span>']) !!}</p>
 
             <div class="mt-10 grid gap-4">

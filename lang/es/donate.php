@@ -2,9 +2,7 @@
 
 return [
 
-    'title_first' => 'Paga por el trabajo,',
-
-    'title_second' => 'no por el software.',
+    'title' => 'Apoya el desarrollo de Basalt',
 
     'intro' => 'Basalt es GPL-3.0 y siempre lo será. No hay versión de pago, no hay licencias que comprar y no nos guardamos nada para quienes donan. Lo que pagan las donaciones es tiempo: las horas que lleva reescribir un servidor desde cero en lugar de partir de un fork, y las máquinas para probarlo en cinco plataformas.',
 
@@ -24,8 +22,7 @@ return [
     ],
 
     'other' => [
-        'pill' => 'Otras formas',
-        'title' => 'El dinero no es lo único que ayuda',
+        'title' => 'Otras formas de ayudar',
         'body' => 'Si encuentras un bug de paridad y nos cuentas cómo reproducirlo, ayudas muchísimo. Encontrarlo es la mayor parte del trabajo de arreglarlo.',
         'points' => [
             'Avisa de todo lo que no funcione igual que en el servidor oficial y explica los pasos para verlo.',
@@ -36,8 +33,7 @@ return [
     ],
 
     'companies' => [
-        'pill' => 'Empresas',
-        'title' => '¿Estás creando algo con Basalt?',
+        'title' => 'Para empresas',
         'body' => 'Si tu hosting, tu red o tu estudio depende de Basalt, puedes patrocinar el trabajo directamente.',
         'note' => 'Patrocinar no da influencia sobre la hoja de ruta ni funciones que no tenga nadie más. El criterio para aceptar algo es la paridad con vanilla, lo pida quien lo pida.',
     ],
@@ -45,7 +41,7 @@ return [
     'sponsor' => 'Patrocinar Basalt',
 
     'thanks' => [
-        'title' => 'Gracias, de verdad.',
+        'title' => 'Gracias',
         'body' => 'Cada aportación se dedica al proyecto.',
     ],
 

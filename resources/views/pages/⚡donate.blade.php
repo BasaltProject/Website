@@ -17,12 +17,8 @@ new class extends Component
         <div class="mx-auto max-w-6xl pt-10 pb-16">
             <div class="grid gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
                 <div>
-                    <span class="pill">
-                        <x-icon.heart class="text-muted" />
-                        {{ __('layout.donate') }}
-                    </span>
-                    <h1 class="text-crystal mt-7 text-[clamp(2.3rem,5.5vw,3.8rem)] leading-[1.06] font-semibold tracking-[-.03em]">
-                        {{ __('donate.title_first') }}<br>{{ __('donate.title_second') }}
+                    <h1 class="heading-page">
+                        {{ __('donate.title') }}
                     </h1>
                     <p class="mt-6 text-lg leading-relaxed text-soft">
                         {{ __('donate.intro') }}
@@ -52,8 +48,7 @@ new class extends Component
         <div class="mx-auto max-w-6xl">
             <div class="grid gap-12 lg:grid-cols-2">
                 <div>
-                    <span class="pill">{{ __('donate.other.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('donate.other.title') }}</h2>
+                    <h2 class="heading-section">{{ __('donate.other.title') }}</h2>
                     <p class="mt-5 leading-relaxed text-soft">
                         {{ __('donate.other.body') }}
                     </p>
@@ -75,8 +70,7 @@ new class extends Component
                 </div>
 
                 <div>
-                    <span class="pill">{{ __('donate.companies.pill') }}</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('donate.companies.title') }}</h2>
+                    <h2 class="heading-section">{{ __('donate.companies.title') }}</h2>
                     <p class="mt-5 leading-relaxed text-soft">
                         {{ __('donate.companies.body') }}
                     </p>
@@ -94,8 +88,8 @@ new class extends Component
 
     <section class="px-4 pt-8 pb-20">
         <div class="mx-auto max-w-4xl">
-            <div class="glass rounded-3xl p-8 text-center md:p-14">
-                <h2 class="text-crystal text-[clamp(1.7rem,3.4vw,2.4rem)] leading-tight font-semibold tracking-[-.025em]">
+            <div class="glass p-8 text-center md:p-14">
+                <h2 class="heading-section">
                     {{ __('donate.thanks.title') }}
                 </h2>
                 <p class="mx-auto mt-5 max-w-xl leading-relaxed text-soft">

@@ -4,7 +4,7 @@
     <section class="px-4">
         <div class="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center py-24 text-center">
             <p class="text-[clamp(5rem,16vw,9rem)] leading-none font-semibold tracking-[-.05em] text-crimson">{{ $code }}</p>
-            <h1 class="text-crystal mt-6 text-[clamp(1.7rem,3.6vw,2.4rem)] leading-tight font-semibold tracking-[-.025em]">{{ $title }}</h1>
+            <h1 class="heading-page mt-6">{{ $title }}</h1>
             <p class="mt-4 max-w-md leading-relaxed text-soft">{{ $message }}</p>
 
             <div class="mt-9 flex flex-wrap justify-center gap-3">

@@ -20,9 +20,8 @@ new #[Title('Documentation')] class extends Component
     <section class="px-4">
         <div class="mx-auto max-w-6xl pt-10 pb-14">
             <div class="max-w-3xl">
-                <span class="pill">Documentation</span>
-                <h1 class="text-crystal mt-7 text-[clamp(2.3rem,5.5vw,3.8rem)] leading-[1.06] font-semibold tracking-[-.03em]">
-                    Everything, written down.
+                <h1 class="heading-page">
+                    Documentation
                 </h1>
                 <p class="mt-6 text-lg leading-relaxed text-soft">
                     How to run Basalt, configure it and write plugins for it. Start with the
@@ -44,7 +43,7 @@ new #[Title('Documentation')] class extends Component
                         $accent = $section['key'] === 'proxy' ? ['bar' => 'bg-warped', 'link' => 'hover:border-warped'] : ['bar' => 'bg-crimson', 'link' => 'hover:border-crimson'];
                         $intro = $section['pages']->first();
                     @endphp
-                    <article class="overflow-hidden rounded-xl border border-line bg-surface">
+                    <article class="overflow-hidden rounded-panel border border-line bg-surface">
                         <div class="h-0.5 {{ $accent['bar'] }}"></div>
                         <div class="p-7 md:p-8">
                             <h2 class="text-xl font-semibold tracking-tight text-ink">{{ $section['title'] }}</h2>
@@ -76,7 +75,7 @@ new #[Title('Documentation')] class extends Component
                 @endforeach
             </div>
 
-            <div class="glass mt-5 flex flex-col gap-5 rounded-2xl p-8 sm:flex-row sm:items-center">
+            <div class="glass mt-5 flex flex-col gap-5 p-8 sm:flex-row sm:items-center">
                 <div>
                     <h2 class="text-lg font-semibold tracking-tight text-ink">Improve these pages</h2>
                     <p class="mt-1.5 text-sm leading-relaxed text-muted">

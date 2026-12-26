@@ -109,13 +109,13 @@ class TranslationsTest extends TestCase
     public static function spanishPages(): array
     {
         return [
-            'projects' => ['/projects', 'Dos binarios, cinco plataformas.', 'Two binaries'],
-            'server' => ['/projects/server', 'La paridad es el requisito', 'Parity is the requirement'],
-            'proxy' => ['/projects/proxy', 'Una sola puerta de entrada', 'One front door'],
+            'projects' => ['/projects', 'Proyectos de Basalt', 'Basalt projects'],
+            'server' => ['/projects/server', 'Su objetivo es comportarse como vanilla, bugs incluidos', 'It aims to behave like vanilla, bugs included'],
+            'proxy' => ['/projects/proxy', 'Envía a cada jugador al servidor que toca', 'Send each player to the right server'],
             'server releases' => ['/projects/server/builds', 'Historial de versiones', 'Release history'],
             'proxy releases' => ['/projects/proxy/builds', 'Historial de versiones', 'Release history'],
             'plugins' => ['/plugins', 'Próximamente', 'Coming Soon'],
-            'donations' => ['/donate', 'Paga por el trabajo,', 'Pay for the work'],
+            'donations' => ['/donate', 'Apoya el desarrollo de Basalt', 'Support Basalt development'],
         ];
     }
 
