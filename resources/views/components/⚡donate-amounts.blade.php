@@ -20,6 +20,12 @@ new class extends Component
         return config('basalt.donate.'.($this->frequency === 'monthly' ? 'monthly' : 'once'));
     }
 
+    /** Where the currency sign goes depends on the language. */
+    public function money(int $amount): string
+    {
+        return __('components.amount', ['currency' => config('basalt.donate.currency'), 'amount' => $amount]);
+    }
+
     public function updatedFrequency(): void
     {
         // The scales differ, so a figure carried across would land on nothing.
@@ -49,8 +55,8 @@ new class extends Component
 
 <div class="glass scroll-mt-28 rounded-3xl p-7 md:p-9" id="support"
      @if ($gradient) style="--tier-from: {{ $gradient[0] }}; --tier-to: {{ $gradient[1] }};" @endif>
-    <div class="flex rounded-full border border-line bg-base p-1" role="group" aria-label="Donation frequency">
-        @foreach (['monthly' => 'Monthly', 'once' => 'One-time'] as $value => $text)
+    <div class="flex rounded-full border border-line bg-base p-1" role="group" aria-label="{{ __('donate.frequency_label') }}">
+        @foreach (['monthly' => __('donate.monthly'), 'once' => __('donate.once')] as $value => $text)
             <button type="button" wire:click="$set('frequency', '{{ $value }}')"
                     @class([
                         'flex-1 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150',
@@ -69,7 +75,7 @@ new class extends Component
                         'amount-selected' => $amount === $value && $gradient,
                         'border-muted bg-base text-ink' => $amount === $value && ! $gradient,
                         'border-line bg-raised text-soft hover:border-slate hover:text-ink' => $amount !== $value,
-                    ])>{{ config('basalt.donate.currency') }}{{ $value }}</button>
+                    ])>{{ $this->money($value) }}</button>
         @endforeach
     </div>
 
@@ -78,15 +84,15 @@ new class extends Component
     @if ($this->tier)
         <div class="mt-7" wire:key="tier-{{ $this->tier['name'] }}">
             @php
-                // Ash and Obsidian take "an", Slate and Magma take "a".
-                $article = str_contains('aeiou', strtolower($this->tier['name'][0])) ? 'an' : 'a';
+                // Ash and Obsidian take "an", Slate and Magma take "a". Only English needs the two forms.
+                $become = str_contains('aeiou', strtolower($this->tier['name'][0])) ? 'donate.become_an' : 'donate.become_a';
             @endphp
             <p class="text-center text-soft">
-                Become {{ $article }} <span class="tier-name font-semibold">{{ $this->tier['name'] }}</span> supporter
+                {!! strtr(e(__($become)), [':tier' => '<span class="tier-name font-semibold">'.e($this->tier['name']).'</span>']) !!}
             </p>
             <div class="rule mt-3.5"></div>
             <ul class="mt-4 space-y-2.5 text-sm text-soft">
-                @foreach ($this->tier['perks'] as $perk)
+                @foreach (__('donate.perks.'.strtolower($this->tier['name'])) as $perk)
                     <li class="flex gap-2.5">
                         <x-icon.check class="mt-0.5 shrink-0 text-muted" width="13" height="13" />
                         <span>{{ $perk }}</span>
@@ -96,7 +102,7 @@ new class extends Component
         </div>
     @elseif ($frequency === 'once')
         <p class="mt-7 text-center text-sm leading-relaxed text-muted">
-            A one-time gift carries no tier and needs no account. It just helps.
+            {{ __('donate.one_time_note') }}
         </p>
     @endif
 
@@ -104,15 +110,15 @@ new class extends Component
        @class(['btn btn-primary mt-6 w-full', 'btn-tier' => $gradient])>
         <x-icon.heart />
         @if ($amount === null)
-            Continue
+            {{ __('donate.continue') }}
         @elseif ($frequency === 'monthly')
-            Give {{ config('basalt.donate.currency') }}{{ $amount }} a month
+            {{ __('donate.give_monthly', ['amount' => $this->money($amount)]) }}
         @else
-            Give {{ config('basalt.donate.currency') }}{{ $amount }}
+            {{ __('donate.give', ['amount' => $this->money($amount)]) }}
         @endif
     </a>
 
     <p class="mt-4 text-center text-xs leading-relaxed text-muted">
-        Handled by GitHub Sponsors. Cancel a monthly gift whenever you like.
+        {{ __('donate.handled') }}
     </p>
 </div>

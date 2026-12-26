@@ -2,7 +2,12 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TranslationsTest extends TestCase
@@ -88,5 +93,103 @@ class TranslationsTest extends TestCase
                 ->assertSee('data-copy="Copy"', false)
                 ->assertSee('data-copy-label="Copy code to clipboard"', false);
         }
+    }
+
+    #[DataProvider('spanishPages')]
+    public function test_each_page_is_spanish_for_a_spanish_browser(string $path, string $spanish, string $english): void
+    {
+        $this->fakeGitHub();
+
+        $this->get($path, self::SPANISH)->assertOk()->assertSee($spanish)->assertDontSee($english);
+    }
+
+    public static function spanishPages(): array
+    {
+        return [
+            'projects' => ['/projects', 'Dos binarios, cinco plataformas.', 'Two binaries'],
+            'server' => ['/projects/server', 'La paridad es el requisito', 'Parity is the requirement'],
+            'proxy' => ['/projects/proxy', 'Una sola puerta de entrada', 'One front door'],
+            'server releases' => ['/projects/server/builds', 'Historial de versiones', 'Release history'],
+            'proxy releases' => ['/projects/proxy/builds', 'Historial de versiones', 'Release history'],
+            'plugins' => ['/plugins', 'Próximamente', 'Coming Soon'],
+            'donations' => ['/donate', 'Paga por el trabajo,', 'Pay for the work'],
+        ];
+    }
+
+    public function test_release_dates_follow_the_locale(): void
+    {
+        $this->fakeGitHub();
+
+        $this->get('/projects/server/builds', self::SPANISH)->assertSee('1 abr. 2026');
+        $this->get('/projects/server/builds', ['Accept-Language' => 'en'])->assertSee('1 Apr 2026');
+    }
+
+    public function test_the_donation_form_stays_spanish_after_an_update(): void
+    {
+        app()->setLocale('es');
+        $form = Livewire::test('donate-amounts');
+
+        app()->setLocale('en');
+        $form->set('amount', 25)
+            ->assertSee('Tu avatar junto a tu nombre')
+            ->assertSee("Donar 25\u{00A0}€ al mes")
+            ->set('frequency', 'once')
+            ->assertSee('Una donación única');
+    }
+
+    public function test_not_found_pages_are_spanish_even_under_the_documentation(): void
+    {
+        foreach (['/no-such-page', '/docs/server/no-such-page'] as $path) {
+            $this->get($path, self::SPANISH)
+                ->assertNotFound()
+                ->assertSee('<html lang="es"', false)
+                ->assertSee('Aquí solo hay basalto.')
+                ->assertSee('data-copy="Copiar"', false)
+                ->assertDontSee('<main id="content"  lang="en"', false);
+        }
+    }
+
+    public function test_the_maintenance_page_is_spanish(): void
+    {
+        // Faked in the container: the application is never really taken down.
+        $this->app->instance(MaintenanceMode::class, new class implements MaintenanceMode
+        {
+            public function activate(array $payload): void {}
+
+            public function deactivate(): void {}
+
+            public function active(): bool
+            {
+                return true;
+            }
+
+            public function data(): array
+            {
+                return ['status' => 503];
+            }
+        });
+
+        $this->get('/', self::SPANISH)
+            ->assertStatus(503)
+            ->assertSee('<html lang="es"', false)
+            ->assertSee('Volvemos pronto.');
+    }
+
+    public function test_the_server_error_page_is_translated(): void
+    {
+        app()->setLocale('es');
+
+        $this->assertStringContainsString('Algo ha fallado.', view('errors.500')->render());
+    }
+
+    private function fakeGitHub(): void
+    {
+        Cache::flush();
+
+        Http::fake(['api.github.com/*' => Http::response([[
+            'tag_name' => 'v26.3.1',
+            'published_at' => '2026-04-01T12:00:00Z',
+            'assets' => [],
+        ]]), '*' => Http::response([], 500)]);
     }
 }

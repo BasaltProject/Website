@@ -1,1 +1,1 @@
-<x-error-page code="419" title="Page expired." message="Your session timed out. Go back, reload the page and try again." />
+<x-error-page code="419" :title="__('errors.419.title')" :message="__('errors.419.message')" />

@@ -17,9 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
 
-        // Global, not in the web group, so the 404 of an unknown URL is translated too. That
-        // runs before cookie decryption, hence the language cookie has to stay plain.
-        $middleware->append(SetLocale::class);
+        // Global and first, so the 404 of an unknown URL and the maintenance page, thrown by an
+        // earlier global middleware, are translated too. That runs before cookie decryption,
+        // hence the language cookie has to stay plain.
+        $middleware->prepend(SetLocale::class);
         $middleware->encryptCookies(except: ['locale']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

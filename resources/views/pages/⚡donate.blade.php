@@ -1,10 +1,14 @@
 <?php
 
-use Livewire\Attributes\Title;
+use Illuminate\View\View;
 use Livewire\Component;
 
-new #[Title('Donate')] class extends Component
+new class extends Component
 {
+    public function rendering(View $view): void
+    {
+        $view->title(__('layout.donate'));
+    }
 };
 ?>
 
@@ -15,17 +19,13 @@ new #[Title('Donate')] class extends Component
                 <div>
                     <span class="pill">
                         <x-icon.heart class="text-muted" />
-                        Donate
+                        {{ __('layout.donate') }}
                     </span>
                     <h1 class="text-crystal mt-7 text-[clamp(2.3rem,5.5vw,3.8rem)] leading-[1.06] font-semibold tracking-[-.03em]">
-                        Pay for the work,<br>not for the software.
+                        {{ __('donate.title_first') }}<br>{{ __('donate.title_second') }}
                     </h1>
                     <p class="mt-6 text-lg leading-relaxed text-soft">
-                        Basalt is GPL-3.0 and always will be. There is no paid tier, no
-                        licence to buy and nothing held back for people who give. What
-                        donations buy is time: the hours that go into a server rewritten from
-                        scratch instead of forked, and the machines that test it on
-                        five platforms.
+                        {{ __('donate.intro') }}
                     </p>
 
                 </div>
@@ -39,11 +39,7 @@ new #[Title('Donate')] class extends Component
 
     <section class="px-4 pb-16">
         <div class="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
-            @foreach ([
-                ['Development time', 'The parity work is slow by nature: every system is checked against what the official server actually does, not against what seems reasonable.'],
-                ['Test machines', 'A binary is only proven on the platform it runs on, so every platform needs a host of its own to be tested on.'],
-                ['Everything stays free', 'No paid edition, no licence, no feature behind a tier. Donating buys the project time, never you an advantage.'],
-            ] as $index => [$heading, $copy])
+            @foreach (__('donate.reasons') as $index => [$heading, $copy])
                 <article class="glass card p-7">
                     <h2 class="font-semibold tracking-tight text-ink">{{ $heading }}</h2>
                     <p class="mt-3 text-sm leading-relaxed text-soft">{{ $copy }}</p>
@@ -56,19 +52,13 @@ new #[Title('Donate')] class extends Component
         <div class="mx-auto max-w-6xl">
             <div class="grid gap-12 lg:grid-cols-2">
                 <div>
-                    <span class="pill">Other ways</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">Money is not the only thing that helps</h2>
+                    <span class="pill">{{ __('donate.other.pill') }}</span>
+                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('donate.other.title') }}</h2>
                     <p class="mt-5 leading-relaxed text-soft">
-                        A parity bug reported with the steps to reproduce it is worth a great
-                        deal, because finding one is most of the work of fixing it.
+                        {{ __('donate.other.body') }}
                     </p>
                     <ul class="mt-7 space-y-3.5 text-sm text-soft">
-                        @foreach ([
-                            'Report anything that behaves differently from the official server, with the steps that showed it.',
-                            'Send a patch. The server, the proxy, the network layer and this site are all public.',
-                            'Improve the documentation. It is its own repository and every page has an edit link.',
-                            'Run it, and say what broke.',
-                        ] as $point)
+                        @foreach (__('donate.other.points') as $point)
                             <li class="flex gap-3">
                                 <x-icon.check class="mt-0.5 shrink-0 text-muted" />
                                 <span>{{ $point }}</span>
@@ -78,26 +68,24 @@ new #[Title('Donate')] class extends Component
                     <div class="mt-8 flex flex-wrap gap-3">
                         <a href="{{ config('basalt.github') }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost py-2.5 text-sm">
                             <x-icon.github />
-                            Browse the source
+                            {{ __('home.open_source.browse') }}
                         </a>
-                        <a href="{{ route('docs') }}" wire:navigate class="btn btn-ghost py-2.5 text-sm">Documentation</a>
+                        <a href="{{ route('docs') }}" wire:navigate class="btn btn-ghost py-2.5 text-sm">{{ __('layout.footer.documentation') }}</a>
                     </div>
                 </div>
 
                 <div>
-                    <span class="pill">Companies</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">Building something on Basalt?</h2>
+                    <span class="pill">{{ __('donate.companies.pill') }}</span>
+                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">{{ __('donate.companies.title') }}</h2>
                     <p class="mt-5 leading-relaxed text-soft">
-                        Hosts, networks and studios that depend on it can sponsor the work
-                        directly.
+                        {{ __('donate.companies.body') }}
                     </p>
                     <p class="mt-4 leading-relaxed text-soft">
-                        It does not buy influence over the roadmap or a feature nobody else
-                        gets. Vanilla parity is the acceptance criterion whoever is asking.
+                        {{ __('donate.companies.note') }}
                     </p>
                     <a href="{{ config('basalt.donate.url') }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost mt-8 py-2.5 text-sm">
                         <x-icon.heart />
-                        Sponsor Basalt
+                        {{ __('donate.sponsor') }}
                     </a>
                 </div>
             </div>
@@ -108,15 +96,15 @@ new #[Title('Donate')] class extends Component
         <div class="mx-auto max-w-4xl">
             <div class="glass rounded-3xl p-8 text-center md:p-14">
                 <h2 class="text-crystal text-[clamp(1.7rem,3.4vw,2.4rem)] leading-tight font-semibold tracking-[-.025em]">
-                    Thank you, genuinely.
+                    {{ __('donate.thanks.title') }}
                 </h2>
                 <p class="mx-auto mt-5 max-w-xl leading-relaxed text-soft">
-                    Every contribution goes into the work.
+                    {{ __('donate.thanks.body') }}
                 </p>
                 <div class="mt-9 flex flex-wrap justify-center gap-3">
                     <a href="{{ config('basalt.donate.url') }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
                         <x-icon.heart />
-                        Donate
+                        {{ __('layout.donate') }}
                     </a>
                 </div>
             </div>

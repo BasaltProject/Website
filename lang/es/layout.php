@@ -19,15 +19,15 @@ return [
     'donate' => 'Donar',
 
     'footer' => [
-        'about' => 'Un servidor y un proxy de Minecraft para Java y Bedrock, reescritos desde cero en C++. Sin JVM en tiempo de ejecución.',
+        'about' => 'Un servidor y un proxy de Minecraft para Java y Bedrock, reescritos desde cero en C++. Funcionan sin JVM.',
         'learn' => 'Aprender',
         'source' => 'Código fuente',
         'support' => 'Apoyar',
         'documentation' => 'Documentación',
         'server_docs' => 'Docs del servidor',
         'proxy_docs' => 'Docs del proxy',
-        'license' => 'Servidor y proxy bajo licencia GPL-3.0. Esta web, bajo licencia MIT.',
-        'trademark' => 'Sin afiliación con Mojang Studios ni Microsoft. Minecraft es una marca de Mojang Studios.',
+        'license' => 'Servidor y proxy con licencia GPL-3.0. Esta web, con licencia MIT.',
+        'trademark' => 'Proyecto no afiliado a Mojang Studios ni a Microsoft. Minecraft es una marca de Mojang Studios.',
     ],
 
     'copy' => [

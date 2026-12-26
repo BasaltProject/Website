@@ -1,1 +1,1 @@
-<x-error-page code="429" title="Too many requests." message="You are sending requests too quickly. Wait a moment and try again." />
+<x-error-page code="429" :title="__('errors.429.title')" :message="__('errors.429.message')" />

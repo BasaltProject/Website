@@ -2,6 +2,7 @@
     'title' => null,
     'description' => null,
     'noindex' => false,
+    'error' => false,
 ])
 
 @php
@@ -11,7 +12,9 @@
     $seo = trans('seo');
     $description ??= $seo[request()->route()?->getName() ?? ''] ?? $seo['default'];
     // The copy buttons are built in JavaScript; the documentation is English, so theirs stay so.
-    $copyLocale = request()->routeIs('docs', 'docs.show') ? 'en' : null;
+    // An error page under a docs route is not documentation: it speaks the visitor's language.
+    $englishDocs = ! $error && request()->routeIs('docs', 'docs.show');
+    $copyLocale = $englishDocs ? 'en' : null;
     $fullTitle = $title ? $title.' - Basalt' : 'Basalt';
     $ogPath = match (true) {
         request()->routeIs('projects.server') => '/og/server.png',
@@ -84,7 +87,7 @@
                 'description' => $description,
                 'url' => $canonical,
                 'applicationCategory' => 'DeveloperApplication',
-                'operatingSystem' => 'macOS, Linux, Windows',
+                'operatingSystem' => 'macOS, Linux, Windows, Android, FreeBSD',
                 'license' => 'https://www.gnu.org/licenses/gpl-3.0.html',
                 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
                 'publisher' => ['@type' => 'Organization', 'name' => 'Basalt', 'url' => $origin.'/'],
@@ -222,7 +225,7 @@
     </header>
 
     {{-- The documentation is only written in English, whatever the rest of the page speaks. --}}
-    <main id="content" @if (request()->routeIs('docs', 'docs.show')) lang="en" @endif wire:transition.navigate class="relative z-10 pt-[72px]"
+    <main id="content" @if ($englishDocs) lang="en" @endif wire:transition.navigate class="relative z-10 pt-[72px]"
           data-copy="{{ __('layout.copy.button', [], $copyLocale) }}"
           data-copy-done="{{ __('layout.copy.done', [], $copyLocale) }}"
           data-copy-failed="{{ __('layout.copy.failed', [], $copyLocale) }}"

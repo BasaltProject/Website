@@ -16,10 +16,10 @@ new #[Title('Plugins')] class extends Component
                 <span class="text-crimson">Plugins</span>
             </h1>
 
-            <p class="soon-pill mt-8">Coming Soon</p>
+            <p class="soon-pill mt-8">{{ __('plugins.soon') }}</p>
 
             <p class="mt-10 leading-relaxed text-muted">
-                This is where community plugins will be published and downloaded.
+                {{ __('plugins.body') }}
             </p>
         </div>
     </div>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111216">
-    <title>500 Something went wrong. - Basalt</title>
+    <title>500 {{ __('errors.500.title') }} - Basalt</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -47,8 +47,8 @@
 <body>
     <img src="/basalt-logo.svg" alt="Basalt" width="1220" height="450">
     <p class="code">500</p>
-    <h1>Something went wrong.</h1>
-    <p class="msg">The server hit an unexpected error. Try again in a moment.</p>
-    <a href="/" class="btn">Back to home</a>
+    <h1>{{ __('errors.500.title') }}</h1>
+    <p class="msg">{{ __('errors.500.message') }}</p>
+    <a href="/" class="btn">{{ __('errors.home') }}</a>
 </body>
 </html>

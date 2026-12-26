@@ -7,7 +7,7 @@
         <path d="M12 9v4M12 17h.01"/>
     </svg>
     <div>
-        <p class="text-[.85rem] font-bold tracking-[.08em] text-[#14100d] uppercase">{{ __('components.early_development.title') }}</p>
+        <p class="text-[1.1rem] font-bold tracking-[.04em] text-[#14100d] uppercase">{{ __('components.early_development.title') }}</p>
         <p class="mt-1.5 text-[.95rem] leading-relaxed font-medium text-[#14100d]">
             {{ __('components.early_development.body', ['product' => $product]) }}
         </p>
