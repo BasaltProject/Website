@@ -308,13 +308,6 @@ p code, li code, .prose-basalt code, .callout-body code { overflow-wrap: anywher
     .info-text { transition: none; }
 }
 
-/* Terminal window used on the home hero. */
-.terminal { overflow: hidden; border: 1px solid var(--color-line); border-radius: .9rem; background: #0b0c0f; }
-.terminal-bar { display: flex; align-items: center; gap: .4rem; padding: .7rem .9rem; border-bottom: 1px solid var(--color-line); background: var(--color-surface); }
-.terminal-dot { width: .65rem; height: .65rem; border-radius: 999px; background: var(--color-line); }
-.terminal-title { margin-left: .5rem; color: var(--color-muted); font-family: var(--font-mono); font-size: .75rem; }
-.terminal pre { overflow-x: auto; margin: 0; padding: 1.2rem 1.3rem; color: #ccd2dc; font-family: var(--font-mono); font-size: .84rem; line-height: 1.8; }
-
 /* Page transition on wire:navigate. Livewire names <main> "livewire-navigate"
    (wire:transition.navigate); the header is pinned under its own name so it stays still. */
 html { background: var(--color-base); scrollbar-gutter: stable; }

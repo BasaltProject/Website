@@ -5,21 +5,12 @@ return [
     'title' => 'Un servidor de Minecraft reescrito desde cero',
 
     'hero' => [
-        'pill' => 'C++, sin JVM externa',
-        'title_first' => 'Un servidor de Minecraft',
-        'title_second' => 'reescrito :highlight',
-        // Non-breaking space: "cero." must not wrap on its own.
-        'title_highlight' => "desde\u{00A0}cero.",
-        'body' => 'Está escrito por completo en C++ y es un solo binario nativo para cada plataforma. No trae un JRE dentro ni abre procesos de Java a escondidas. Tampoco tiene un recolector de basura que cause pausas, y los jugadores de Java y Bedrock comparten el mismo mundo.',
+        'title' => 'Un servidor de Minecraft en C++ para Java y Bedrock',
+        'body' => 'Basalt implementa Minecraft :version desde cero y su objetivo es comportarse igual que vanilla, bugs incluidos. Es un solo binario nativo para cada plataforma. No tienes que instalar Java, ni hay un recolector de basura que pause el tick.',
     ],
 
     'download' => 'Descargar Basalt',
     'read_docs' => 'Leer la documentación',
-
-    'terminal' => [
-        'verify' => 'comprueba la descarga (cada versión trae su SHA256SUMS)',
-        'start' => 'dale permisos de ejecución y arráncalo',
-    ],
 
     'stats' => [
         'minecraft_note' => 'Nativa, admite versiones anteriores',
@@ -30,12 +21,61 @@ return [
         'license_note' => 'Código abierto',
     ],
 
+    'editions' => [
+        'title' => 'Los jugadores de Java y Bedrock entran en el mismo mundo',
+        'body' => 'Las dos ediciones se conectan directamente al servidor y comparten mundos, jugadores y chat. Los clientes antiguos de Java se traducen al entrar.',
+        'columns' => [
+            'client' => 'Cliente',
+            'versions' => 'Versiones',
+            'port' => 'Puerto por defecto',
+            'how' => 'Cómo se conecta',
+        ],
+        'rows' => [
+            'java' => [
+                'client' => 'Java actual',
+                'how' => 'De forma nativa. Es la misma versión que usa el servidor.',
+            ],
+            'older' => [
+                'client' => 'Java anterior',
+                'versions' => ':oldest y posteriores',
+                'how' => 'Se traduce versión a versión. Los bloques y objetos que el cliente no tiene se muestran como algo parecido.',
+            ],
+            'bedrock' => [
+                'client' => 'Bedrock',
+                'versions' => 'Hasta la :version',
+                'how' => 'Integrado en el servidor y activado por defecto.',
+            ],
+        ],
+        'limits' => 'El soporte de Bedrock es más reciente. La identidad de los jugadores no se verifica con Xbox Live. La whitelist, los baneos y el límite de jugadores todavía no se aplican a los de Bedrock.',
+        'docs' => 'Versiones de cliente y Bedrock',
+    ],
+
+    'plugins' => [
+        'title' => 'Escribe plugins en Lua o compílalos a WebAssembly',
+        'lua_title' => 'Lua para la mayoría de los plugins',
+        'lua' => 'Esto es un plugin completo. Ponlo en plugins/ junto a su manifiesto y recárgalo con un comando después de cada cambio.',
+        'wasm_title' => 'WebAssembly para tareas pesadas',
+        'wasm' => 'Usa la misma API desde C, C++, Rust, Zig, Go, Kotlin, C#, Java o AssemblyScript. Kiln, la herramienta de compilación, descarga el compilador si no lo tienes.',
+        'bukkit_title' => 'Jars de Bukkit, Spigot y Paper',
+        'bukkit' => 'Pon el jar en la misma carpeta. Basalt lo ejecuta con Shim, una máquina Java integrada en el servidor. La compatibilidad sigue creciendo, así que comprueba antes tus plugins.',
+        'bukkit_docs' => 'Qué funciona hoy',
+        'limits' => 'Los plugins de Lua y WebAssembly se ejecutan en una sandbox con límites de tiempo y memoria. Si uno falla, el servidor sigue funcionando.',
+        // Shown on the server page.
+        'text' => 'Los textos se escriben en MiniMessage y se muestran como componentes de texto, nunca con los antiguos códigos de color.',
+        'docs' => 'Documentación de plugins',
+    ],
+
+    'timings' => [
+        'title' => 'Mira en qué se va el tiempo de cada tick',
+        'body' => 'El servidor trae su propia herramienta para medir el rendimiento. Ejecuta /timings start, espera un rato y ejecuta /timings report. Recibirás un enlace a un informe que desglosa el tick por sistema, tipo de entidad y plugin.',
+        'share' => 'Parte del tick',
+        'caption' => 'Fragmento de un informe real: :seconds segundos en un :cpu, con :players jugador y :entities entidades. Basalt :version, una versión de desarrollo.',
+        'docs' => 'Documentación sobre rendimiento',
+    ],
+
     'projects' => [
-        'pill' => 'Dos proyectos',
-        'title' => 'El :server y el :proxy',
-        'title_server' => 'servidor',
-        'title_proxy' => 'proxy.',
-        'intro' => 'Los dos comparten toda la capa de red, que se llama :wire. El protocolo se implementa una sola vez y lo usan ambos.',
+        'title' => 'Basalt Server y Basalt Proxy',
+        'intro' => 'Puedes usar el servidor solo o poner el proxy delante de varios. Los dos son de código abierto, igual que :wire, la capa de red que comparten.',
         'get' => 'Obtener :name',
         'source' => 'Código',
     ],
@@ -43,72 +83,26 @@ return [
     'products' => [
         'server' => [
             'tagline' => 'El servidor de Minecraft en sí.',
-            'body' => 'El objetivo es que todo funcione igual que en vanilla: la misma semilla, el mismo mundo, los mismos drops, la misma redstone y los mismos mobs, bugs incluidos. Y encima de eso, una plataforma de plugins.',
+            'body' => 'El objetivo es que todos los sistemas funcionen igual que en vanilla: la misma semilla, el mismo mundo, los mismos drops, la misma redstone y los mismos mobs. La paridad todavía no está completa.',
             'points' => [
-                'Plugins WASM en paquetes .bspkg, en cualquier lenguaje y dentro de una sandbox',
-                'Plugins de Bukkit con Basalt Shim, sin instalar Java',
-                'Regiones bsw por defecto; los mundos Anvil y Linear se convierten',
+                'Un solo binario y una carpeta de configuración',
+                'Los mundos Anvil y Linear se convierten a bsw, su propio formato',
+                'Plugins de Lua, WebAssembly y Bukkit a la vez',
             ],
         ],
         'proxy' => [
             'tagline' => 'Una sola dirección para muchos servidores.',
-            'body' => 'Un proxy nativo que comparte Wire con el servidor. Tiene backends, forced hosts, fallback y forwarding, y admite clientes de Java y Bedrock.',
+            'body' => 'Recibe a los jugadores de Java y Bedrock y los envía a tus servidores. Tiene forced hosts, y un fallback por si se cae alguno.',
             'points' => [
-                'Plugins WASM en paquetes .bppkg',
                 'Forwarding de Velocity, BungeeCord, BungeeGuard y Basalt',
+                'Plugins propios, en paquetes .bppkg',
                 'Adaptadores para plugins de Velocity y BungeeCord, en fase temprana',
             ],
         ],
     ],
 
-    'features' => [
-        'pill' => 'Qué incluye',
-        'title' => 'Nativo ante todo, :highlight',
-        'title_highlight' => 'sin dejar nada atrás.',
-        'intro' => 'Los plugins de Basalt son WASM, y esa es la vía rápida. Todo lo demás está para que puedas pasarte a Basalt sin perder lo que tu servidor ya usa.',
-        'details' => ':title: detalles',
-        'items' => [
-            'plugins' => [
-                'title' => 'Plugins nativos en cualquier lenguaje',
-                'body' => 'Escribe tus plugins en C++, Rust, Zig, Go, Kotlin, C#, Java o AssemblyScript. Son módulos WASM, cada uno en su paquete y con su versión. Se ejecutan en una sandbox con un límite de tiempo y otro de memoria, dentro del mismo proceso que el servidor y sin un segundo heap.',
-                'info' => 'Es la vía rápida y la API oficial. El módulo se compila a código máquina, y cada llamada entre el plugin y el servidor cuesta nanosegundos. Si el rendimiento importa, usa esta vía.',
-            ],
-            'editions' => [
-                'title' => 'Java y Bedrock juntos',
-                'body' => 'Las dos ediciones entran en el mismo mundo. Bedrock (:bedrock) viene integrado y los clientes antiguos de Java se traducen al entrar. No tienes que añadir ningún proxy ni plugin. El soporte de Bedrock es más reciente y tiene límites conocidos, que están en la documentación.',
-            ],
-            'parity' => [
-                'title' => 'Igual que vanilla, bugs incluidos',
-                'body' => 'El objetivo es tener la misma semilla, el mismo mundo y los mismos drops, daño, redstone y mobs. Si vanilla hace algo raro, Basalt intenta hacer lo mismo. La paridad todavía no está completa.',
-            ],
-            'gc' => [
-                'title' => 'Sin recolector de basura',
-                'body' => 'No tienes que calcular cuánta memoria darle a Java, ni hay un recolector de basura que pueda pausar el tick. La memoria se gestiona directamente. Si hay un tirón, puedes medirlo y encontrar la causa.',
-            ],
-            'bukkit' => [
-                'title' => 'Plugins de Bukkit, sin Java',
-                'body' => 'Deja un jar de Bukkit, Spigot o Paper en plugins/ y el servidor lo ejecuta con Basalt Shim, una máquina Java integrada en el binario. Los adaptadores de Velocity y BungeeCord para el proxy están en desarrollo temprano.',
-                'info' => 'Shim ejecuta el código de los plugins de Java y viene dentro del servidor. Solo arranca si hay algún jar. La compatibilidad sigue creciendo, así que mira en la documentación qué se sabe que funciona.',
-            ],
-            'binary' => [
-                'title' => 'Despliega un solo binario',
-                'body' => 'Solo hay un binario y una carpeta de configuración. No tienes que instalar nada en la máquina ni estar pendiente de la versión de ningún runtime.',
-            ],
-        ],
-    ],
-
-    'plugins' => [
-        'title' => 'Escritos en :highlight aislados por defecto.',
-        'title_highlight' => 'cualquier lenguaje,',
-        'body' => 'Los plugins son módulos WASM que se empaquetan con un manifiesto, recursos y metadatos. Se ejecutan en una sandbox con un límite de tiempo y otro de memoria. Si un plugin falla, se detiene sin tumbar el servidor.',
-        'text' => 'Los textos se escriben en MiniMessage y se muestran como componentes de texto, nunca con los antiguos códigos de color.',
-        'docs' => 'Documentación de plugins',
-    ],
-
     'open_source' => [
-        'title' => 'Código abierto, :highlight',
-        'title_highlight' => 'de principio a fin.',
-        'body' => 'El servidor, el proxy, la capa de red que comparten y esta web son públicos. Puedes leer el código, abrir una issue, enviar un parche o hacer un fork y llevarlo por otro camino.',
+        // Shown on the donations page.
         'browse' => 'Ver el código',
     ],
 

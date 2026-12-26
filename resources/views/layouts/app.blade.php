@@ -37,6 +37,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111216">
+    {{-- The site is already dark: Dark Reader would recolour the artwork and icons. --}}
+    <meta name="darkreader-lock">
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ $canonical }}">
     <link rel="me" href="https://mastodon.social/@basaltmc">

@@ -69,11 +69,12 @@ class TranslationsTest extends TestCase
     {
         $this->get('/', self::SPANISH)
             ->assertSee('<title>Un servidor de Minecraft reescrito desde cero - Basalt</title>', false)
-            ->assertSee("<span class=\"text-crimson\">desde\u{00A0}cero.</span>", false)
+            ->assertSee(__('home.hero.title', [], 'es'))
             ->assertSee('Descargar Basalt')
             ->assertSee('En desarrollo temprano')
             ->assertSee('Saltar al contenido')
-            ->assertSee('Bedrock ('.config('basalt.minecraft.bedrock').')')
+            ->assertSee(config('basalt.minecraft.bedrock'))
+            ->assertSee(__('home.timings.title', [], 'es'))
             ->assertSee('data-copy="Copiar"', false)
             ->assertDontSee('Download Basalt')
             ->assertDontSee('home.hero');
