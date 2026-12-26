@@ -54,6 +54,25 @@ Route::livewire('/plugins', 'pages::plugins')->name('plugins');
 
 Route::livewire('/donate', 'pages::donate')->name('donate');
 
+// Remembers the chosen language and returns to the page the choice was made on.
+Route::get('/language/{locale}', function (Request $request, string $locale) {
+    $previous = parse_url(url()->previous()) ?: [];
+    $path = $previous['path'] ?? '/';
+    $target = route('home');
+
+    // The Referer is sent by the client: only follow it within this host, and never
+    // back into this route, which would loop.
+    if (strtolower($previous['host'] ?? '') === strtolower($request->getHost())
+        && ! str_starts_with($path, $request->getBaseUrl().'/language/')) {
+        // Rebuilt on our own origin, so nothing else in the header can choose the destination.
+        $target = $request->getSchemeAndHttpHost().$path.(isset($previous['query']) ? '?'.$previous['query'] : '');
+    }
+
+    return redirect()->to($target)->withCookie(
+        cookie('locale', $locale, 60 * 24 * 365, '/', null, $request->isSecure(), true, false, 'lax')
+    );
+})->whereIn('locale', array_keys(config('basalt.locales')))->name('language');
+
 // Both are generated, so new documentation pages are listed without touching anything.
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');

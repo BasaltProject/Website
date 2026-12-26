@@ -9,6 +9,12 @@ return [
     // Canonical origin: canonical links, sitemap and structured data all build from it.
     'url' => env('BASALT_URL', 'https://basaltmc.org'),
 
+    // Languages the site is served in; the first is the fallback. `og` is the Open Graph locale.
+    'locales' => [
+        'en' => ['name' => 'English', 'og' => 'en_US'],
+        'es' => ['name' => 'Español', 'og' => 'es_ES'],
+    ],
+
     'github' => 'https://github.com/BasaltProject',
 
     'repos' => [

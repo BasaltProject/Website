@@ -26,7 +26,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="en" class="scroll-pt-20">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-pt-20">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +47,7 @@
     <meta property="og:image" content="{{ $origin }}{{ $ogPath }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:locale" content="en_US">
+    <meta property="og:locale" content="{{ config('basalt.locales.'.app()->getLocale().'.og') }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $fullTitle }}">
     <meta name="twitter:description" content="{{ $description }}">
@@ -162,6 +162,7 @@
                    class="hidden size-9 items-center justify-center rounded-lg text-soft transition-colors duration-150 hover:text-ink md:inline-flex">
                     <x-icon.github />
                 </a>
+                <x-language-menu />
                 <button type="button" class="inline-flex size-9 items-center justify-center rounded-lg text-soft transition-colors duration-150 hover:text-ink md:hidden"
                         aria-label="Toggle menu" aria-controls="mobile-menu" x-bind:aria-expanded="open.toString()" aria-expanded="false"
                         x-on:click="open = ! open">
@@ -209,12 +210,16 @@
                 <li>
                     <a href="{{ config('basalt.github') }}" target="_blank" rel="noopener noreferrer" class="block rounded-lg px-3 py-3 text-base text-soft"><span class="inline-block border-b-2 border-transparent pb-1">GitHub</span></a>
                 </li>
+                <li class="mt-2 border-t border-line pt-2">
+                    <x-language-menu mobile />
+                </li>
             </ul>
             <div class="absolute inset-x-0 top-full"><x-basalt-edge gradient="basalt-edge-menu" /></div>
         </div>
     </header>
 
-    <main id="content" wire:transition.navigate class="relative z-10 pt-[72px]">
+    {{-- The documentation is only written in English, whatever the rest of the page speaks. --}}
+    <main id="content" @if (request()->routeIs('docs', 'docs.show')) lang="en" @endif wire:transition.navigate class="relative z-10 pt-[72px]">
         {{ $slot }}
     </main>
 

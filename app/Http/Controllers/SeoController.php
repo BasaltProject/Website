@@ -79,7 +79,7 @@ class SeoController extends Controller
     {
         $origin = rtrim(config('basalt.url'), '/');
 
-        $body = "User-agent: *\nDisallow: /timings/\nDisallow: /projects/*/egg\n\nSitemap: {$origin}/sitemap.xml\n";
+        $body = "User-agent: *\nDisallow: /timings/\nDisallow: /projects/*/egg\nDisallow: /language/\n\nSitemap: {$origin}/sitemap.xml\n";
 
         return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
