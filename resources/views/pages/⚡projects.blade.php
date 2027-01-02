@@ -12,8 +12,8 @@ new #[Title('Projects')] class extends Component
                 'name' => 'Basalt Server',
                 'tagline' => 'The Minecraft server itself.',
                 'body' => 'A complete reimplementation of the Minecraft server for Java and Bedrock. Vanilla
-                    parity as the goal, a native WASM plugin API, and Bukkit plugins through
-                    Basalt Shim.',
+                    parity as the goal, a native WASM plugin API, and Bukkit plugins on
+                    HotSpot with no Java to install.',
                 'route' => 'projects.server',
                 'repo' => config('basalt.repos.server'),
             ],

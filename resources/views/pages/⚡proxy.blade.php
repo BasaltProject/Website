@@ -24,7 +24,7 @@ new #[Title('Basalt Proxy')] class extends Component
                 <p class="mt-6 text-lg leading-relaxed text-soft">
                     A Minecraft proxy rewritten from scratch in C++. Give your network one
                     address, authenticate players and move them between servers, with built-in
-                    Java and Bedrock support. One native binary, no external JVM required.
+                    Java and Bedrock support. One native binary, no Java to install.
                 </p>
 
                 <div class="mt-9 flex flex-wrap gap-3">
@@ -158,9 +158,9 @@ new #[Title('Basalt Proxy')] class extends Component
                 <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">BungeeCord and Velocity adapters</h2>
                 <p class="mt-5 leading-relaxed text-soft">
                     Existing Java plugins have an optional path through Stratum, the
-                    compatibility adapters running on Basalt Shim. Shim is embedded in the
-                    binary and starts when a Java plugin jar is present, with no external JDK
-                    to install.
+                    compatibility adapters running on HotSpot inside the proxy. Java starts only
+                    when a plugin jar is present: the proxy uses the Java 25 you have, or
+                    downloads a portable one.
                 </p>
                 <p class="mt-5 leading-relaxed text-soft">
                     These adapters are early. They implement parts of the BungeeCord and

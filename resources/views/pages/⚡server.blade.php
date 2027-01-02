@@ -25,7 +25,7 @@ new #[Title('Basalt Server')] class extends Component
                     A complete reimplementation of the Minecraft server for Java and Bedrock
                     players, written entirely in C++ and shipped as a native binary for each
                     platform. It aims to play exactly like vanilla, and it has no garbage
-                    collector to pause the tick.
+                    collector of its own to pause the tick.
                 </p>
 
                 <div class="mt-9 flex flex-wrap gap-3">
@@ -109,7 +109,7 @@ new #[Title('Basalt Server')] class extends Component
                         ['Distribution', 'Native binaries for Linux, macOS, Windows, Android and FreeBSD'],
                         ['World storage', 'bsw regions by default; Anvil and Linear worlds are read and converted'],
                         ['Plugin API', 'WASM, .bspkg packages'],
-                        ['Bukkit plugins', 'Optional, through Basalt Shim'],
+                        ['Bukkit plugins', 'Optional, on HotSpot, with no Java to install'],
                         ['Configuration', 'config/, one TOML file per domain'],
                         ['Management', 'REST and WebSocket API, and vanilla\'s management protocol, with token auth'],
                         ['License', 'GPL-3.0'],
@@ -176,16 +176,17 @@ void plugin_init() {
             <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
                 <div>
                     <span class="pill">Bukkit</span>
-                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">Keep your plugins<x-info class="ml-3" label="Bukkit support: how it works">Powered by Basalt Shim, a Java machine embedded in the server binary. Nothing Java starts until a jar is in plugins/, and no JDK is needed on the host.</x-info></h2>
+                    <h2 class="text-crystal mt-6 text-[clamp(1.6rem,3.2vw,2.2rem)] font-semibold tracking-[-.025em]">Keep your plugins<x-info class="ml-3" label="Bukkit support: how it works">They run on HotSpot inside the server process. Nothing Java starts until a jar is in plugins/, and Basalt Shim, built into the server, is the slower fallback.</x-info></h2>
                     <p class="mt-5 leading-relaxed text-soft">
                         Most of the ecosystem is Bukkit, Spigot and Paper plugins that will
-                        never be rewritten. Basalt runs them through Basalt Shim, without an
-                        external JVM. Compatibility is still growing: the documentation lists
+                        never be rewritten. Basalt runs them on HotSpot, the Java
+                        machine other servers use. Compatibility is still growing: the documentation lists
                         what is known to work.
                     </p>
                     <p class="mt-4 leading-relaxed text-soft">
-                        There is no host Java path to configure and no JDK to install. With no
-                        jar in plugins/, no Java machine starts at all.
+                        There is no Java to install: Basalt uses the Java 25 you have, or downloads
+                        a portable one into the server folder. With no jar in plugins/, no Java
+                        starts at all.
                     </p>
                     <a href="{{ route('docs.show', ['section' => 'server', 'slug' => 'bukkit-plugins']) }}" wire:navigate class="btn btn-ghost mt-8 py-2.5 text-sm">How it works</a>
                 </div>

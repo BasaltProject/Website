@@ -8,7 +8,7 @@
     $origin = rtrim(config('basalt.url'), '/');
     $canonical = $origin.'/'.ltrim(request()->path(), '/');
     $description ??= config('basalt.seo.'.request()->route()?->getName())
-        ?? 'Basalt is a Minecraft server and proxy for Java and Bedrock, rewritten from scratch in C++, with no JVM at runtime.';
+        ?? 'Basalt is a Minecraft server and proxy for Java and Bedrock, rewritten from scratch in C++, with no Java to install.';
     $fullTitle = $title ? $title.' - Basalt' : 'Basalt';
     $ogPath = match (true) {
         request()->routeIs('projects.server') => '/og/server.png',
@@ -226,7 +226,7 @@
                     <img src="/basalt-logo.svg" alt="Basalt" width="1220" height="450" class="h-12 w-auto">
                     <p class="mt-5 text-sm leading-relaxed text-soft">
                         A Minecraft server and proxy for Java and Bedrock, rewritten from scratch in
-                        C++. No JVM at runtime.
+                        C++. No Java to install.
                     </p>
                     <span class="mt-4 inline-block rounded-full border border-line bg-raised px-2.5 py-1 text-xs text-muted">Minecraft {{ config('basalt.minecraft.current') }}</span>
                     <div class="mt-5 flex flex-wrap gap-2.5">

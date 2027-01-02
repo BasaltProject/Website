@@ -16,7 +16,7 @@ new #[Title('A Minecraft server rewritten from scratch')] class extends Componen
                     platform on top of it.',
                 'points' => [
                     'WASM plugins in .bspkg packages, in any language, sandboxed',
-                    'Bukkit plugins through Basalt Shim, no Java on the host',
+                    'Bukkit plugins on HotSpot, with no Java to install',
                     'bsw regions by default; Anvil and Linear worlds are converted',
                 ],
                 'route' => 'projects.server',
@@ -44,7 +44,7 @@ new #[Title('A Minecraft server rewritten from scratch')] class extends Componen
     <section class="px-4">
         <div class="mx-auto grid max-w-6xl items-center gap-12 pt-10 pb-20 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:pb-24">
             <div class="min-w-0">
-                <span class="pill">C++, no external JVM</span>
+                <span class="pill">C++, no Java to install</span>
 
                 <h1 class="text-crystal mt-8 text-[clamp(2.4rem,5.6vw,4.2rem)] leading-[1.04] font-semibold tracking-[-.035em]">
                     A Minecraft server<br>rewritten <span class="text-crimson">from scratch.</span>
@@ -52,8 +52,8 @@ new #[Title('A Minecraft server rewritten from scratch')] class extends Componen
 
                 <p class="mt-7 max-w-xl text-[clamp(1rem,2.1vw,1.18rem)] leading-relaxed text-soft">
                     Written entirely in C++ and shipped as one native binary per
-                    platform. No bundled JRE and no hidden Java process. It has no garbage
-                    collector to pause, and Java and Bedrock players share the same world.
+                    platform. No Java to install and no hidden Java process. The server has no
+                    garbage collector to pause, and Java and Bedrock players share the same world.
                 </p>
 
                 <div class="mt-10 flex flex-wrap items-center gap-3">
@@ -184,14 +184,14 @@ chmod +x BasaltServer-*
                         [
                             'title' => 'No garbage collector',
                             'icon' => '<path d="M4 12h3l2-6 4 12 2-6h5"/>',
-                            'body' => 'There is no JVM heap to size and no collector that can pause the tick. Memory is managed directly, so a stutter has a cause you can profile.',
+                            'body' => 'The server has no JVM heap to size and no collector of its own that can pause the tick. Memory is managed directly, so a stutter has a cause you can profile. Java starts only if you add Java plugins.',
                             'info' => null,
                         ],
                         [
-                            'title' => 'Bukkit plugins, without Java',
+                            'title' => 'Bukkit plugins, no Java to install',
                             'icon' => '<path d="M12 3 3 8v8l9 5 9-5V8l-9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-                            'body' => 'Drop a Bukkit, Spigot or Paper jar into plugins/ and the server runs it on Basalt Shim, a Java machine embedded in the binary. Velocity and BungeeCord adapters for the proxy are in early development.',
-                            'info' => 'Shim executes Java bytecode and is built into the server. It starts only when a jar is present, and compatibility is still growing, so check the documentation for what is known to work.',
+                            'body' => 'Drop a Bukkit, Spigot or Paper jar into plugins/ and the server runs it on HotSpot, inside its own process. It uses the Java 25 you have, or downloads a portable one. Velocity and BungeeCord adapters for the proxy are in early development.',
+                            'info' => 'Java starts only when a jar is present. If neither an installed nor a downloaded Java works, the server falls back to Basalt Shim, its own slower Java machine. Compatibility is still growing, so check the documentation for what is known to work.',
                         ],
                         [
                             'title' => 'One binary to deploy',
